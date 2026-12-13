@@ -57,18 +57,36 @@ desktop (`TEST_REPORT.md` section 5).
 
 ### What went wrong on the way, so it is not repeated
 
-The GitHub integration created no deployment for the first two pushes. Only
-`b6a9da7` existed for the project, and a direct API deployment of the same commit
-was refused with `payment_required`, `api-deployments-free-per-day`, 100 used of
-100 — nine other projects on this account deployed that day. It looked like a
-broken webhook.
+Two explanations were offered for pushes that produced no deployment, and both
+were wrong. The record matters because each one cost time.
 
-It was queueing, not broken: once the other builds cleared, the webhook delivered
-`388b9ec` and Vercel built it without any manual step. **The lesson for this
-account: after a push, give the queue time before assuming the integration is
-dead, and never spend the API deployment quota on a manual deploy of a commit the
-webhook will pick up anyway.** The quota is shared by every project here, so a
-manual deploy of one project can block another project's deploy for a day.
+**"The webhook is broken."** Wrong at first: the first silent pushes were
+queueing behind other projects, and the webhook delivered `388b9ec` on its own.
+
+**"The account hit its 100-deployments-a-day cap."** Also wrong, and this one
+took measurement to kill:
+
+- 111 deployments existed in the trailing 24 hours when the cap was being blamed
+  for silence, paged past the API's 100-row page limit. A 100-per-24h cap on git
+  deployments cannot coexist with that count.
+- `staysense-ai` deployed at `2026-12-13T19:30:28Z`, 58 seconds after a SkillSnap
+  push that produced nothing. Slots were not the constraint.
+- The `api-deployments-free-per-day` refusal is a real but separate limit that
+  counts only deployments created through the API or CLI. It was exhausted, which
+  is why a forced deploy failed, but it never gated the git path.
+
+**What the evidence actually shows.** This project has exactly two deployments,
+both `source=git`: `b6a9da7` at `12:40:34Z` and `388b9ec` at `13:24:27Z`, the
+second created three seconds after its push. Thirteen plain `git push origin main`
+pushes followed, with the same credential helper and the same remote, and created
+nothing. Project settings rule out the configuration explanations
+(`ignoreCommand`, `commandForIgnoringBuildStep` and `deploymentEnabled` are all
+null). So the SkillSnap GitHub integration stopped delivering deployments between
+`13:24Z` and `13:54Z` while the other nine projects kept deploying.
+
+**The fix is one dashboard action:** re-link the GitHub integration for project
+`prj_V05ehAyTt5xv5RznUoUmZGsyYX8P`, repo `Soumyadeep143/SkillSnap`, branch `main`.
+Nothing in the code is wrong: the same commit builds locally and passes the suite.
 
 ## Deployment configuration
 
