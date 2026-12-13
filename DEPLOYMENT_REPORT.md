@@ -8,8 +8,14 @@
 | API (Render) | https://skillsnap-api-wgei.onrender.com | `21ea082` | Live and verified |
 | Repository | https://github.com/Soumyadeep143/SkillSnap | `22816da` (code in `21ea082`) | Pushed |
 
-`22816da` is an empty commit pushed to re-trigger the Vercel deployment. It
-changes no file. All code is in `21ea082`.
+Commit map: `21ea082` is the code, `22816da` is an empty commit pushed only to
+re-trigger the Vercel deployment (no file changed), `bbc5dbe` is the nine reports
+plus the README, and `388b9ec` rewrites the cold-start message to name the free
+instance and the wait. The frontend deploy is blocked for all of them; the API
+auto-deployed `21ea082` and nothing after it changes backend behaviour.
+
+Nothing is kept warm, by decision: no cron, no self-ping, no uptime checker. The
+cold first request is handled in the interface instead.
 
 ## The API: deployed and verified
 
