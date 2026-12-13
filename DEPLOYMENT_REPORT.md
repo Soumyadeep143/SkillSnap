@@ -57,36 +57,42 @@ desktop (`TEST_REPORT.md` section 5).
 
 ### What went wrong on the way, so it is not repeated
 
-Two explanations were offered for pushes that produced no deployment, and both
-were wrong. The record matters because each one cost time.
+Three explanations were offered for pushes that produced no deployment. The
+first two were wrong and the third is the one the evidence supports. The record
+matters because each wrong one cost time.
 
-**"The webhook is broken."** Wrong at first: the first silent pushes were
-queueing behind other projects, and the webhook delivered `388b9ec` on its own.
+**"The webhook is broken."** Wrong. The first silent pushes were queueing behind
+other projects, and `388b9ec` deployed on its own.
 
-**"The account hit its 100-deployments-a-day cap."** Also wrong, and this one
-took measurement to kill:
+**"The account hit its 100-deployments-a-day cap."** Wrong. 111 deployments
+existed in the trailing 24 hours, paged past the API's 100-row page limit, and
+another project deployed 58 seconds after a SkillSnap push that produced nothing.
+The `api-deployments-free-per-day` refusal is a real but separate limit covering
+only deployments created through the API or CLI; it never gated the git path.
 
-- 111 deployments existed in the trailing 24 hours when the cap was being blamed
-  for silence, paged past the API's 100-row page limit. A 100-per-24h cap on git
-  deployments cannot coexist with that count.
-- `staysense-ai` deployed at `2026-12-13T19:30:28Z`, 58 seconds after a SkillSnap
-  push that produced nothing. Slots were not the constraint.
-- The `api-deployments-free-per-day` refusal is a real but separate limit that
-  counts only deployments created through the API or CLI. It was exhausted, which
-  is why a forced deploy failed, but it never gated the git path.
+**"Zero webhooks on the repository proves the integration is missing."** Also
+wrong, and worth writing down because it looks convincing: Vercel connects as a
+GitHub App, and App deliveries never appear in the repository's webhook list. A
+perfectly healthy App-linked repository also reads zero. The count is not
+evidence either way.
 
-**What the evidence actually shows.** This project has exactly two deployments,
-both `source=git`: `b6a9da7` at `12:40:34Z` and `388b9ec` at `13:24:27Z`, the
-second created three seconds after its push. Thirteen plain `git push origin main`
-pushes followed, with the same credential helper and the same remote, and created
-nothing. Project settings rule out the configuration explanations
-(`ignoreCommand`, `commandForIgnoringBuildStep` and `deploymentEnabled` are all
-null). So the SkillSnap GitHub integration stopped delivering deployments between
-`13:24Z` and `13:54Z` while the other nine projects kept deploying.
+**What the evidence shows.** This project has exactly two deployments, both
+`source=git`: `b6a9da7` at `12:40:34Z` and `388b9ec` at `13:24:27Z`, the second
+created three seconds after its push. Fifteen plain `git push origin main` pushes
+followed with the same credential helper and remote, and created no record at
+all. Meanwhile, in the same window, other repositories on the account began
+deploying again: the RAG dashboard for the first time after thirteen silent
+pushes, and AgentGuard's console at `8650e48`. Project settings rule out the
+configuration explanations (`ignoreCommand`, `commandForIgnoringBuildStep` and
+`deploymentEnabled` are all null).
 
-**The fix is one dashboard action:** re-link the GitHub integration for project
-`prj_V05ehAyTt5xv5RznUoUmZGsyYX8P`, repo `Soumyadeep143/SkillSnap`, branch `main`.
-Nothing in the code is wrong: the same commit builds locally and passes the suite.
+That pattern is a partial GitHub App grant: access restored for some
+repositories and not for this one.
+
+**The fix, and it is one account action:** in the Vercel GitHub App installation,
+either include `SkillSnap` explicitly in the repository list or select All
+repositories. Then one push deploys `4018d68` and everything behind it. Nothing
+in the code is wrong: the same commit builds locally and passes the suite.
 
 ## Deployment configuration
 
