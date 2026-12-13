@@ -37,10 +37,31 @@ touch targets below 761px, and the evaluation table becoming labelled cards at
 **Tests VERIFIED.** 43 pytest and 32 Playwright, including an axe-core scan with
 zero WCAG 2.1 A/AA violations in three states. `TEST_REPORT.md`.
 
-**Deployment PARTIAL.** The API is current. The frontend is one commit behind
-because this project's GitHub integration stopped creating deployments at
-`13:24Z` while the other nine projects kept deploying. The fix is a dashboard
-re-link, not code. `DEPLOYMENT_REPORT.md` has the measurements.
+**Deployment PARTIAL.** The API is current (`79e7a2d`). The frontend serves
+`388b9ec` and is behind by every commit since.
+
+The cause is verified, not inferred. GitHub records a Vercel commit status on
+every push, and on `19435de` it reads:
+
+```
+context: Vercel   state: failure
+target_url: https://vercel.com/soumyadeep143s-projects?upgradeToPro=build-rate-limit
+description: Deployment rate limited - retry in 24 hours.
+```
+
+The webhook fires, Vercel receives the push, and refuses to build because of an
+account-level build rate limit. A refused build creates no deployment record,
+which is why an empty deployment list looked like a broken integration for most
+of a night. There is no grant to change and nothing in the repository is wrong:
+the same commit builds locally and passes the suite.
+
+The limit frees slots intermittently rather than blocking for the full 24 hours
+the message claims, so a genuine commit is a free chance at one. `4018d68` is the
+last commit that attempted a build.
+
+**The operational lesson, in one line: the deployment list is not a health check,
+the commit status on the pushed SHA is.** A refusal leaves the list empty and the
+status explicit, so reading the list first turns a stated reason into a mystery.
 
 ## The three deferrals, as decisions
 
