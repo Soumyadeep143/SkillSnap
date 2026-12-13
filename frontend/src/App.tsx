@@ -148,7 +148,7 @@ export default function App() {
           <Status busy={status === "loading"} error={status === "error"}>
             {status === "loading"
               ? slow
-                ? "Still working. The API sleeps when it is idle, so the first analysis after a quiet spell can take up to a minute to wake it. The tab can stay in the background."
+                ? "Still working. The API runs on a free instance that sleeps after 15 minutes without traffic and takes about a minute to wake, so the first analysis after a quiet spell is the slow one. Nothing has failed; the tab can stay in the background."
                 : "Extracting lines, matching skills, scoring."
               : !resumeReady || !jdReady
                 ? "Both documents need at least 40 characters, or a file."
