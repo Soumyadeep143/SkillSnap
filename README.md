@@ -6,9 +6,9 @@ cannot point at is reported as not proven.
 
 | | |
 | :-- | :-- |
-| **App** | https://skillsnap-soumyadeep143s-projects.vercel.app |
-| **API** | https://skillsnap-api.onrender.com |
-| **Health** | https://skillsnap-api.onrender.com/api/health |
+| **App** | https://skillsnap-soumyadeep.vercel.app |
+| **API** | https://skillsnap-api-wgei.onrender.com |
+| **Health** | https://skillsnap-api-wgei.onrender.com/api/health |
 | **Stack** | React 18 + TypeScript + Vite · Flask + pypdf · Vercel + Render |
 
 ## What it does
@@ -79,6 +79,13 @@ claim of 94.9% accuracy on real hiring.
 | GET | `/api/evaluation` | The measured metrics file |
 | GET | `/api/sample` | A bundled resume/JD pair for the demo button |
 
+`POST /api/analyze` is rate limited per client (12 per minute, and 120 requests
+per minute across the API), refuses any upload that is not `.pdf`, `.txt`, `.md`
+or `.text`, refuses a `.pdf` with no PDF header, and answers with
+`Cache-Control: no-store`. Nothing is written to disk: the text is held in memory
+for the request and discarded. Full request and response shapes are in
+[API_INVENTORY.md](API_INVENTORY.md).
+
 `POST /api/analyze` returns the two buckets, the score with its arithmetic, a
 per-category breakdown, resume skills the job did not ask for, and warnings.
 
@@ -88,6 +95,8 @@ per-category breakdown, resume skills the job did not ask for, and warnings.
 | :-- | :-- | :-- |
 | Render | `ALLOWED_ORIGINS` | Comma-separated browser origins; unset means any (public, credential-free API) |
 | Render | `MAX_UPLOAD_BYTES`, `MAX_TEXT_CHARS` | Upload and paste limits (default 2 MB / 200k chars) |
+| Render | `RATE_LIMIT_ANALYZE`, `RATE_LIMIT_GLOBAL` | Per-client limits, `requests/seconds` (default `12/60`, `120/60`) |
+| Render | `RATE_LIMIT_ENABLED` | `0` switches the limits off |
 | Vercel | `VITE_API_BASE_URL` | API origin, baked in at build time |
 
 No secret is committed and the app needs no key.
@@ -112,9 +121,20 @@ npm run dev                       # http://127.0.0.1:5174, proxies /api to Flask
 ## Tests
 
 ```bash
-cd backend && python -m pytest tests -q      # 21 tests
+cd backend && python -m pytest tests -q      # 39 tests
 cd frontend && npm run build                 # tsc --noEmit + vite build
 ```
+
+Browser tests (Playwright), against any URL:
+
+```bash
+cd e2e && npm install
+SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test                    # local
+SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app npx playwright test  # live
+```
+
+26 tests: the sample flow, the PDF upload path, the empty, loading and error
+states, and all twelve viewports. See [e2e/README.md](e2e/README.md).
 
 The suite covers the lexicon (inflections, plurals, false positives inside
 product names and prose), PDF extraction and the empty/unsupported-file paths,
@@ -144,6 +164,11 @@ repository, so a push to `main` deploys it.
 - Years of experience, seniority and domain fit are not modelled; the score is
   about skills the job names, nothing else.
 - The evaluation set is small and self-authored, as described above.
+- Rate limiting is per process: two gunicorn workers keep two counters, so the
+  effective ceiling is up to twice the configured limit. See
+  [SECURITY_REVIEW.md](SECURITY_REVIEW.md).
+- The free Render instance sleeps when idle, so the first analysis after a quiet
+  spell waits for it to wake. The page says so after four seconds.
 
 ## Licence
 

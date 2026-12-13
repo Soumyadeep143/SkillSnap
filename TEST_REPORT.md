@@ -1,0 +1,102 @@
+# Test report
+
+Every command below was run. Output is quoted as printed, trimmed to the summary
+line.
+
+## 1. Backend suite
+
+```
+$ cd backend && python -m pytest tests -q
+.......................................                                  [100%]
+39 passed in 1.00s
+```
+
+39 tests, up from 21 at the baseline. Nothing was removed or skipped. What the
+new tests cover:
+
+| File | Tests | What they assert |
+| :-- | --: | :-- |
+| `tests/test_api.py` (existing) | 9 | Health, lexicon, JSON and PDF analysis, validation, evaluation matches a fresh run, sample pair, 404 |
+| `tests/test_pipeline.py` (existing) | 12 | Lexicon inflections and false positives, section and bullet extraction, PDF round-trip, priority from headings, evidence prefers context over a bare list, every proven skill has evidence, score equals the stated arithmetic, buckets disjoint and complete, no-requirements raises |
+| `tests/test_limits.py` | 9 | Window parsing, sliding-window roll-forward, per-client 429 with `Retry-After` and `limit` body, per-`X-Forwarded-For` isolation, health advertises limits, wrong extension refused before parsing, `.pdf` without a header refused, oversize → 413, limits can be switched off |
+| `tests/test_parsing.py` | 9 | Scanned PDF reported (not scored), password-protected PDF refused, scanned PDF → 422 through the API, parse quality rewards a clean resume, flags a collapsed extraction, appears in the payload, `no-store` + retention sentence, **every quoted line verbatim from its document for all five fixture pairs**, an analysis writes nothing to disk |
+
+## 2. Browser suite
+
+```
+$ cd e2e && SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
+26 passed (36.1s)
+```
+
+| File | Tests | Covers |
+| :-- | --: | :-- |
+| `smoke.spec.ts` | 2 | Page loads; the measured chip and the evaluation panel come from `/api/evaluation`; the failed pair is visible; the footer states the limits; no console errors |
+| `analyze.spec.ts` | 3 | Sample pair: score equals the arithmetic shown, every proven skill quotes a line with a number, buckets disjoint and complete, counts match, the ledger matches, the "no known skill" refusal shows a reason and no score, Clear resets |
+| `upload.spec.ts` | 3 | A real PDF produces the same score and buckets as the same text, the parser summary appears, a `.png` is not attached, file and text replace each other |
+| `states.spec.ts` | 5 | Empty, too-short, error, scanned-PDF and loading states |
+| `viewports.spec.ts` | 13 | Twelve viewports with a real analysis rendered: no overflow, 40px touch targets below 761px, screenshots; plus the table-to-cards check at 390 |
+
+Run against a local server first, then the live URL once the deployment is
+current (see `DEPLOYMENT_REPORT.md`).
+
+## 3. Live API, probed with curl
+
+All of these ran against `https://skillsnap-api-wgei.onrender.com` on the deployed
+backend (commit `21ea082`).
+
+```
+POST /api/analyze (text)
+  200, cache-control: no-store
+  score 46.7 · resume.parse_quality.score 75 · job.parse_quality.label "low"
+  meta.retention "Neither document is stored. The text is held in memory for this request and discarded."
+
+POST /api/analyze (resume.docx)
+  422  The resume file has the extension '.docx'. Upload a PDF or a .txt file, or paste the text.
+
+POST /api/analyze (a .pdf containing plain text)
+  422  The resume file is named .pdf but does not start with a PDF header, so it is probably a renamed file. Export it as a PDF, or paste the text.
+
+POST /api/analyze (a blank PDF, i.e. a scan)
+  422  No text could be extracted from that PDF. It is probably a scan; paste the text instead.
+
+GET /api/health
+  200, limits.analyze {requests: 12, window_seconds: 60}, limits.all_api {requests: 120, ...},
+  max_upload_bytes 2097152
+```
+
+## 4. The measurement of the tool itself
+
+```
+$ cd backend && python -m skillsnap.evaluate
+pairs: 5  accuracy: 0.9487  proven F1: 1.0000  pdf pass: 5/5
+```
+
+5 pairs, 39 skills compared, 37 correct, bucket accuracy 94.87%, proven
+precision/recall/F1 100%, PDF round-trip 5/5. One pair mismatches and is shown in
+the app: the adversarial "go-to-market" resume against a job asking for Go and R,
+where neither is recognised as a requirement at all. The scoring code is
+unchanged by this work; the numbers are the same as the baseline, which is the
+point.
+
+## 5. Lighthouse
+
+Baseline, live `b6a9da7`:
+
+| | Perf | A11y | Best practices | SEO | LCP | CLS |
+| :-- | --: | --: | --: | --: | --: | --: |
+| Mobile | 99 | 96 | 100 | 100 | 1.6s | 0.04 |
+| Desktop | 100 | 96 | 100 | 100 | 0.5s | 0.041 |
+
+The accessibility 96 was `color-contrast`; the CLS was the webfont swap. Both are
+addressed in `21ea082`, and the re-measurement against the live URL is the one
+step blocked by the deployment (see `DEPLOYMENT_REPORT.md`). This is stated as
+pending rather than claimed.
+
+## 6. Not tested
+
+- No load test beyond the rate limits and single-request latency.
+- No penetration test, and no dependency scan.
+- No physical device, no Firefox or Safari, no screen reader.
+- No test of the 429 path against the live deployment: it is covered by 9 local
+  tests, but triggering it live would spend the live bucket the browser suite
+  needs.

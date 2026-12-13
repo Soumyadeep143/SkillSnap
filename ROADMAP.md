@@ -1,0 +1,47 @@
+# Roadmap
+
+Status vocabulary: **NOT STARTED**, **AUDITING**, **IMPLEMENTING**, **TESTING**,
+**BLOCKED**, **VERIFIED**. Nothing here is called VERIFIED until the live
+deployment proves it.
+
+## P0 — correctness, safety, honesty
+
+| # | Item | Status | Evidence / blocker |
+| :-- | :-- | :-- | :-- |
+| P0-1 | Reliable upload and parsing with file-type and size validation | IMPLEMENTING → TESTING | Extension allowlist, `%PDF-` header check, capped read, 413/422 with reasons. `tests/test_limits.py` (8 tests). Needs the live deployment check to close |
+| P0-2 | Honest handling of scanned and unsupported PDFs instead of a wrong result | TESTING | `EmptyDocument` naming the scan, `UnsupportedFormat` for encrypted and wrong types, both through the API. `test_parsing.py` (4 tests) and a browser test |
+| P0-3 | Protect uploaded resumes; deletion and retention controls; nothing on disk indefinitely | TESTING | Nothing is written at all: in-memory parse, `Cache-Control: no-store`, `meta.retention` in the response, and `test_analyze_leaves_nothing_on_disk`. There is no deletion control because there is nothing to delete, which is stated in `SECURITY_REVIEW.md` |
+| P0-4 | Show the extracted sections and a parsing confidence | TESTING | `parse_quality.py` (5 stated checks, 0–100), rendered as "What the parser read" with failed checks named. `test_parsing.py` (3 tests), browser test in `upload.spec.ts` |
+| P0-5 | Preserve the evidence behind every match; never fabricate a skill or a line | TESTING | Every quoted line is asserted verbatim against its source document for all five fixture pairs (`test_every_quoted_line_is_verbatim_from_its_document`), and the browser test checks each proven card carries a line number |
+| P0-6 | Keep the deterministic score as the baseline | VERIFIED (local) | Weights and credits unchanged; the published score still equals the arithmetic printed beside it, asserted in `analyze.spec.ts` |
+
+Remaining to close P0: the live deployment run of the backend suite, the browser
+suite and the twelve viewports against the deployed commit. That is a verification
+step, not implementation.
+
+## P1 — product quality, after P0 is verified
+
+| # | Item | Why | Blocked by |
+| :-- | :-- | :-- | :-- |
+| P1-1 | Content-Security-Policy header | Now trivial: fonts are self-hosted, no third-party origin remains | Nothing. Needs a browser pass to prove nothing breaks |
+| P1-2 | Shared rate-limit store | Two workers keep two counters today | Infrastructure decision: a Redis instance, or accept the doubling |
+| P1-3 | Cold-start removal | First analysis after idle waits for the free instance to wake | Money: a paid Render instance. A user decision |
+| P1-4 | Larger lexicon with a review process | Skills outside the 89 are invisible | A curated source and a review step |
+| P1-5 | Context-aware matching for `Go` and `R` | Two-letter skills are currently not matched at all | Regression tests that prove prose does not fire |
+| P1-6 | Accessibility pass with a screen reader | Lighthouse is not a screen reader | Nothing, but it needs a real session |
+| P1-7 | Dependency audit in CI | Versions are pinned, nothing watches them | A CI workflow |
+
+## P2 — new product surface, after P1
+
+| # | Item | Why | Blocked by |
+| :-- | :-- | :-- | :-- |
+| P2-1 | A semantic matching score shown beside the deterministic one | "Built recommendation systems" should count for an ML requirement | A second labelled evaluation set. The existing formula must not change |
+| P2-2 | Accounts and saved analyses | Useful for repeat applicants | A product decision on storing resumes, plus a database and a retention policy. This trades away the current privacy property, so it is the user's call |
+| P2-3 | Experience and seniority modelling | The score only counts named skills | A model of experience with its own evaluation |
+| P2-4 | Export the evidence ledger | A user may want to paste it into a cover note | Nothing |
+
+## Sequencing rule
+
+P0 is verified first. P1 items are independent of each other and can land in any
+order. No P2 item starts while a P0 item is open, and P2-1 in particular does not
+touch the existing score: a second number is added, the first one does not move.
