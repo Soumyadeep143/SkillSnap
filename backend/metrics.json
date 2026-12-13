@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-13T12:38:54+00:00",
+  "version": "1.0.0",
+  "git_commit": "unknown",
+  "fixture_file": "pairs.json",
+  "pairs": 5,
+  "duration_ms": 504,
+  "overall": {
+    "skills_compared": 39,
+    "correct": 37,
+    "accuracy": 0.9487,
+    "mean_pair_accuracy": 0.9,
+    "mean_proven_precision": 1.0,
+    "mean_proven_recall": 1.0,
+    "mean_proven_f1": 1.0,
+    "pdf_roundtrip_pass": 5,
+    "pairs_with_mismatch": 1
+  },
+  "results": [
+    {
+      "id": "backend-python",
+      "title": "Backend engineer, 3 years, Python/Flask, against a senior backend JD",
+      "skills_compared": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "proven_precision": 1.0,
+      "proven_recall": 1.0,
+      "proven_f1": 1.0,
+      "score": 61.5,
+      "verdict": "partial",
+      "mismatches": [],
+      "pdf_roundtrip": {
+        "identical_buckets": true,
+        "differences": []
+      }
+    },
+    {
+      "id": "ml-engineer",
+      "title": "ML engineer, 2 years, RAG systems, against an LLM application JD",
+      "skills_compared": 11,
+      "correct": 11,
+      "accuracy": 1.0,
+      "proven_precision": 1.0,
+      "proven_recall": 1.0,
+      "proven_f1": 1.0,
+      "score": 55.9,
+      "verdict": "partial",
+      "mismatches": [],
+      "pdf_roundtrip": {
+        "identical_buckets": true,
+        "differences": []
+      }
+    },
+    {
+      "id": "frontend-react",
+      "title": "Frontend engineer, 4 years, React/TypeScript, against a senior frontend JD",
+      "skills_compared": 7,
+      "correct": 7,
+      "accuracy": 1.0,
+      "proven_precision": 1.0,
+      "proven_recall": 1.0,
+      "proven_f1": 1.0,
+      "score": 78.9,
+      "verdict": "strong",
+      "mismatches": [],
+      "pdf_roundtrip": {
+        "identical_buckets": true,
+        "differences": []
+      }
+    },
+    {
+      "id": "data-analyst",
+      "title": "Data analyst, 2 years, SQL/pandas, against an analytics engineer JD",
+      "skills_compared": 7,
+      "correct": 7,
+      "accuracy": 1.0,
+      "proven_precision": 1.0,
+      "proven_recall": 1.0,
+      "proven_f1": 1.0,
+      "score": 41.2,
+      "verdict": "weak",
+      "mismatches": [],
+      "pdf_roundtrip": {
+        "identical_buckets": true,
+        "differences": []
+      }
+    },
+    {
+      "id": "false-positive-guard",
+      "title": "Go-to-market resume against a JD that wants Go and R (precision check)",
+      "skills_compared": 4,
+      "correct": 2,
+      "accuracy": 0.5,
+      "proven_precision": 1.0,
+      "proven_recall": 1.0,
+      "proven_f1": 1.0,
+      "score": 75.0,
+      "verdict": "strong",
+      "mismatches": [
+        {
+          "skill": "Go",
+          "expected": "not_proven",
+          "got": null
+        },
+        {
+          "skill": "R",
+          "expected": "not_proven",
+          "got": null
+        }
+      ],
+      "pdf_roundtrip": {
+        "identical_buckets": true,
+        "differences": []
+      }
+    }
+  ],
+  "how": "Each pair is run through the same match.analyze() the API uses. Accuracy is the share of skills (expected union actual) whose bucket matches the label. Precision/recall treat 'proven' as the positive class. The PDF check re-runs each pair from a generated PDF through the real PDF extractor."
+}

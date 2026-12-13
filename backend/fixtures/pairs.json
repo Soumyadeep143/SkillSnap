@@ -1,0 +1,104 @@
+{
+  "note": "Labelled pairs. expected.proven / expected.not_proven are the human judgement; the evaluation compares the pipeline against them.",
+  "pairs": [
+    {
+      "id": "backend-python",
+      "title": "Backend engineer, 3 years, Python/Flask, against a senior backend JD",
+      "resume_text": "PRIYA NAIR\nBackend Engineer - Bengaluru\npriya.nair@example.com\n\nSUMMARY\nBackend engineer with 3 years building Python services for logistics and payments.\n\nEXPERIENCE\nSenior Backend Engineer, RouteWorks (2023 - present)\n- Built and operated 14 Flask services behind an API gateway, handling 2.1M requests a day.\n- Migrated the order pipeline to PostgreSQL with partitioned tables, cutting p95 latency from 780 ms to 210 ms.\n- Packaged every service with Docker and deployed through GitHub Actions pipelines.\n- Added Redis caching for rate limits and session lookups.\n\nBackend Engineer, PayLoop (2021 - 2023)\n- Wrote REST APIs in Python and Django for merchant onboarding.\n- Ran the team's pytest suite and raised coverage from 61% to 88%.\n- Reviewed code and mentored two interns.\n\nSKILLS\nPython, Flask, Django, PostgreSQL, Redis, Docker, Git, pytest\n\nEDUCATION\nB.E. Computer Science, VTU, 2021",
+      "jd_text": "Senior Backend Engineer - Fleet Platform\n\nWhat you will do\n- Own Python services that power dispatch and pricing.\n- Design PostgreSQL schemas and keep queries fast at scale.\n- Ship containers through CI/CD to production.\n\nRequirements\n- 4+ years of professional Python experience.\n- Strong PostgreSQL and SQL skills.\n- Hands-on Docker and Kubernetes experience.\n- Experience with AWS (ECS or EKS).\n- Infrastructure as code with Terraform.\n\nNice to have\n- Experience with Kafka.\n- Familiarity with Redis.",
+      "expected": {
+        "proven": [
+          "Python",
+          "PostgreSQL",
+          "SQL",
+          "Docker",
+          "Redis",
+          "CI/CD"
+        ],
+        "not_proven": [
+          "Kubernetes",
+          "AWS",
+          "Terraform",
+          "Kafka"
+        ]
+      }
+    },
+    {
+      "id": "ml-engineer",
+      "title": "ML engineer, 2 years, RAG systems, against an LLM application JD",
+      "resume_text": "ARJUN MEHTA\nMachine Learning Engineer - 2 years\narjun.mehta@example.com\n\nSUMMARY\nML engineer focused on retrieval systems and evaluation.\n\nEXPERIENCE\nML Engineer, DocuFind (2024 - present)\n- Built a RAG pipeline over 400k documents using LangChain, OpenAI embeddings and a pgvector store.\n- Improved answer accuracy from 62% to 81% on a 500-question eval set.\n- Fine-tuned a small Llama model with PyTorch for reranking.\n- Shipped the service as a FastAPI app with Docker on AWS ECS.\n\nData Scientist, InsightLab (2023 - 2024)\n- Trained scikit-learn models for churn prediction, with pandas feature pipelines.\n- Ran A/B tests and wrote the analysis for the growth team.\n\nSKILLS\nPython, PyTorch, scikit-learn, pandas, LangChain, FastAPI, Docker, AWS, PostgreSQL\n\nEDUCATION\nM.Sc. Data Science, 2023",
+      "jd_text": "AI Engineer (LLM Applications)\n\nRequirements\n- Strong Python and production experience with FastAPI.\n- Hands-on with RAG, embeddings and vector databases.\n- Experience fine-tuning and evaluating LLMs.\n- Kubernetes and Terraform for deployment.\n- Familiarity with LangGraph or similar agent frameworks.\n\nPreferred\n- Experience with Kafka or streaming pipelines.\n- Prompt engineering for production prompts.",
+      "expected": {
+        "proven": [
+          "FastAPI",
+          "RAG",
+          "Embeddings",
+          "Vector database",
+          "Fine-tuning"
+        ],
+        "not_proven": [
+          "Python",
+          "Kubernetes",
+          "Terraform",
+          "LangGraph",
+          "Kafka",
+          "Prompt engineering"
+        ]
+      }
+    },
+    {
+      "id": "frontend-react",
+      "title": "Frontend engineer, 4 years, React/TypeScript, against a senior frontend JD",
+      "resume_text": "MEERA IYER\nFrontend Engineer - 4 years\nmeera@example.com\n\nEXPERIENCE\nFrontend Engineer, ShopStack (2022 - present)\n- Rebuilt the checkout flow in React and TypeScript, lifting conversion by 6%.\n- Introduced React Query and reduced redundant network calls by 40%.\n- Wrote Jest and React Testing Library tests for the design system.\n\nFrontend Developer, Kite Labs (2020 - 2022)\n- Built a marketing site in Next.js with server-side rendering.\n- Styled components with CSS modules and Tailwind.\n\nSKILLS\nJavaScript, TypeScript, React, Next.js, HTML, CSS, Jest, Git",
+      "jd_text": "Senior Frontend Engineer\n\nRequirements\n- 4+ years with React and TypeScript.\n- Experience with Next.js for server-rendered apps.\n- Strong CSS skills and attention to detail.\n- Experience with GraphQL clients.\n- Automated testing with Jest or similar.\n\nPreferred\n- Experience with WebSockets for real-time UI.\n- Accessibility experience.",
+      "expected": {
+        "proven": [
+          "React",
+          "TypeScript",
+          "Next.js",
+          "CSS",
+          "Testing"
+        ],
+        "not_proven": [
+          "GraphQL",
+          "WebSockets"
+        ]
+      }
+    },
+    {
+      "id": "data-analyst",
+      "title": "Data analyst, 2 years, SQL/pandas, against an analytics engineer JD",
+      "resume_text": "RAHUL VERMA\nData Analyst - 2 years\nrahul@example.com\n\nEXPERIENCE\nData Analyst, FreshCart (2024 - present)\n- Wrote SQL queries over the warehouse to build weekly retention reports.\n- Automated reporting with Python and pandas, replacing 6 hours of manual work a week.\n- Built dashboards in Plotly for the category team.\n\nAnalyst Intern, FreshCart (2023 - 2024)\n- Cleaned transaction data and documented the metric definitions.\n\nSKILLS\nSQL, Python, pandas, Excel, Plotly",
+      "jd_text": "Analytics Engineer\n\nRequirements\n- Advanced SQL and dimensional modelling.\n- Python for data transformation.\n- Experience with dbt and Airflow.\n- Familiarity with Kafka for event data.\n\nPreferred\n- Data visualisation experience.\n- Statistics background.",
+      "expected": {
+        "proven": [
+          "SQL",
+          "Python",
+          "Data visualisation"
+        ],
+        "not_proven": [
+          "dbt",
+          "Airflow",
+          "Kafka",
+          "Statistics"
+        ]
+      }
+    },
+    {
+      "id": "false-positive-guard",
+      "title": "Go-to-market resume against a JD that wants Go and R (precision check)",
+      "resume_text": "SAM OKEKE\nGrowth Analyst - 3 years\nsam@example.com\n\nEXPERIENCE\nGrowth Analyst, Trellis (2023 - present)\n- Ran the go-to-market plan for two product launches across three regions.\n- Built the R&D budget model with the finance team.\n- Automated weekly reporting with Python and pandas.\n\nSKILLS\nPython, pandas, Excel, SQL",
+      "jd_text": "Data Engineer\n\nRequirements\n- Production experience with Go.\n- Strong R for statistical modelling.\n- Python for pipeline work.\n\nPreferred\n- Experience with Kafka.",
+      "expected": {
+        "proven": [
+          "Python"
+        ],
+        "not_proven": [
+          "Go",
+          "R",
+          "Kafka"
+        ]
+      }
+    }
+  ]
+}
