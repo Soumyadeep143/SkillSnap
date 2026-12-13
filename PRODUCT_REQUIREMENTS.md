@@ -58,7 +58,11 @@ Two failure modes matter more than the score:
 - Per-client rate limits on the analysis endpoint.
 - `no-store` on analysis responses, and a stated retention answer.
 - A parsing confidence per document, with its rules printed.
-- A committed Playwright suite and a 39-test backend suite.
+- A committed Playwright suite and a 43-test backend suite.
+- Request logging with an id and a duration, and a production dependency set
+  that audits clean.
+- A downloadable match report, resume section coverage, and the arithmetic of
+  what each unproven requirement would add.
 
 ## Missing, and what each needs
 

@@ -1,0 +1,66 @@
+# SkillSnap readiness
+
+One row, with the evidence behind each cell, for the master readiness table.
+
+| Project | P0 | P1 | P2 | API | Security | Responsive | Tests | Deployment |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| SkillSnap | **VERIFIED** | **IMPLEMENTING** | NOT STARTED | **VERIFIED** | REVIEWED | **VERIFIED** | **VERIFIED** | PARTIAL |
+
+## What each cell means here
+
+**P0 VERIFIED.** Upload validation, scanned and unsupported PDFs refused with a
+reason, nothing stored and `Cache-Control: no-store`, parsing confidence per
+document, verbatim evidence behind every match, and the deterministic score
+unchanged. Verified against the live deployment, not a local build:
+`https://skillsnap-soumyadeep.vercel.app` at `388b9ec`.
+
+**P1 IMPLEMENTING.** Exportable match report, resume section coverage, and gap
+arithmetic are built and tested locally. Three P1 items are deferred by decision,
+not missing (below).
+
+**P2 NOT STARTED.** By the sequencing rule: no P2 work while P1 is open.
+
+**API VERIFIED.** Five endpoints, live on `skillsnap-api-wgei.onrender.com` at
+`79e7a2d`: `/api/health` (with the live limits), `/api/lexicon`, `/api/analyze`,
+`/api/evaluation`, `/api/sample`. Evidence in `API_INVENTORY.md`.
+
+**Security REVIEWED, not audited.** No penetration test. Rate limits, upload
+validation, `no-store`, security headers, CORS, a clean production dependency
+audit, and a request log that cannot contain a document. Known limits are listed
+in `SECURITY_REVIEW.md` rather than omitted.
+
+**Responsive VERIFIED.** Twelve viewports from 320×568 to 1920×1080 at zero
+horizontal overflow against the live URL, with a real analysis rendered, 40px
+touch targets below 761px, and the evaluation table becoming labelled cards at
+390. `RESPONSIVE_TEST_REPORT.md`.
+
+**Tests VERIFIED.** 43 pytest and 32 Playwright, including an axe-core scan with
+zero WCAG 2.1 A/AA violations in three states. `TEST_REPORT.md`.
+
+**Deployment PARTIAL.** The API is current. The frontend is one commit behind
+because this project's GitHub integration stopped creating deployments at
+`13:24Z` while the other nine projects kept deploying. The fix is a dashboard
+re-link, not code. `DEPLOYMENT_REPORT.md` has the measurements.
+
+## The three deferrals, as decisions
+
+1. **Multiple resume versions, job description management, comparison history.**
+   All three need stored documents. Not storing resumes is the one thing this
+   product deliberately does: it is why there is no account to breach and no
+   retention policy to write. Storing them is a product decision before it is
+   code, and it should be taken with the retention policy in the same breath.
+2. **A larger skill dictionary.** It changes what is recognised, and therefore
+   the published evaluation numbers. It needs its own evaluation run reported as
+   a change, not a quiet edit to a dictionary that the accuracy figure rests on.
+3. **Semantic or model-based matching.** The brief requires it to be a separate,
+   independently evaluated result and the deterministic score to remain the
+   baseline. That means a second labelled evaluation set first. It is P2 for that
+   reason, not for effort.
+
+## What a reader should not conclude
+
+- That 94.9% is an accuracy claim on hiring. It is 37 of 39 skill labels across
+  five self-authored pairs, and the app says so on the page that shows it.
+- That a match score measures a candidate. The report a user downloads says in
+  its own closing lines that it does not, because that artefact outlives the page.
+- That the frontend is current. It is one commit behind, for the reason above.

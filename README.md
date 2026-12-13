@@ -133,8 +133,9 @@ SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test                    
 SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app npx playwright test  # live
 ```
 
-26 tests: the sample flow, the PDF upload path, the empty, loading and error
-states, and all twelve viewports. See [e2e/README.md](e2e/README.md).
+32 tests: the sample flow, the PDF upload path, the empty, loading and error
+states, the accessibility scan, the downloadable report and the gap arithmetic,
+and all twelve viewports. See [e2e/README.md](e2e/README.md).
 
 The suite covers the lexicon (inflections, plurals, false positives inside
 product names and prose), PDF extraction and the empty/unsupported-file paths,
