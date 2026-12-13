@@ -84,12 +84,17 @@ full width inside a 1px clipped container. The first run failed on exactly those
 
 ## Where these numbers come from, precisely
 
-The twelve-viewport table was measured against the production build of `21ea082`
-served by the app itself, because the Vercel deployment of that commit is blocked
-(see `DEPLOYMENT_REPORT.md`). The live URL still serves `b6a9da7`, so the live
-numbers are the baseline numbers above. Once the deployment unblocks, the same
-command against the live URL is the only step left; it is one command and it is
-recorded in `e2e/README.md`.
+All twelve were measured against the live URL, `https://skillsnap-soumyadeep.vercel.app`,
+serving the build of `388b9ec` (bundle `index-rdby5Dl7.js`, self-hosted fonts
+returning 200):
+
+```
+$ cd e2e && SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app npx playwright test tests/viewports.spec.ts
+13 passed (20.9s)
+```
+
+Screenshots of all twelve, empty and with results, were taken from that live build
+into `e2e/results/screens/` (git-ignored).
 
 ## Not covered
 

@@ -36,8 +36,19 @@ $ cd e2e && SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
 | `states.spec.ts` | 5 | Empty, too-short, error, scanned-PDF and loading states |
 | `viewports.spec.ts` | 13 | Twelve viewports with a real analysis rendered: no overflow, 40px touch targets below 761px, screenshots; plus the table-to-cards check at 390 |
 
-Run against a local server first, then the live URL once the deployment is
-current (see `DEPLOYMENT_REPORT.md`).
+Run twice: against a local server on the production build, then against the live
+URL once the deployment landed.
+
+```
+$ SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
+26 passed (36.1s)
+
+$ SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app npx playwright test
+13 passed (22.7s)     # smoke, analyze, upload, states
+13 passed (20.9s)     # the twelve viewports and the table-to-cards check
+```
+
+26 of 26 pass against the live deployment of `388b9ec`.
 
 ## 3. Live API, probed with curl
 
@@ -87,10 +98,18 @@ Baseline, live `b6a9da7`:
 | Mobile | 99 | 96 | 100 | 100 | 1.6s | 0.04 |
 | Desktop | 100 | 96 | 100 | 100 | 0.5s | 0.041 |
 
-The accessibility 96 was `color-contrast`; the CLS was the webfont swap. Both are
-addressed in `21ea082`, and the re-measurement against the live URL is the one
-step blocked by the deployment (see `DEPLOYMENT_REPORT.md`). This is stated as
-pending rather than claimed.
+The accessibility 96 was `color-contrast`; the CLS was the webfont swap. Both were
+fixed and re-measured against the live deployment of `388b9ec`:
+
+| | Perf | A11y | Best practices | SEO | LCP | CLS |
+| :-- | --: | --: | --: | --: | --: | --: |
+| Mobile | **100** | **100** | **100** | **100** | **0.9s** | **0.002** |
+| Desktop | **100** | **100** | **100** | **100** | **0.3s** | **0.001** |
+
+`color-contrast` now scores 1 on both. Performance was already 99/100 before this
+work; the self-hosted fonts moved mobile LCP from 1.6s to 0.9s and CLS from 0.04
+to 0.002, because the page no longer waits on a Google Fonts stylesheet on two
+extra origins, and the two above-the-fold fonts are preloaded.
 
 ## 6. Not tested
 
