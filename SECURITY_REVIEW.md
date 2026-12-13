@@ -53,9 +53,18 @@ uploaded files and is open to the internet.
    anyone. It is pinned to a version range, uploads are capped at 2 MB, and the
    work is rate limited, but a parser bug remains a parser bug. Sandboxing the
    parser in a separate process is the next step if this ever handles volume.
-5. **No CSP header.** The app loads only its own origin's assets (fonts are
-   self-hosted since `21ea082`), so a strict CSP is now easy to add; it is on the
-   P1 list rather than done, because a wrong CSP breaks the page silently.
+5. **The CSP is set at the host, not by the app.** `frontend/vercel.json` sends
+   `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+   font-src 'self'; img-src 'self' data:; connect-src 'self'
+   https://skillsnap-api-wgei.onrender.com; object-src 'none'; base-uri 'none';
+   form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests`, with
+   `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and `nosniff`.
+   `style-src 'unsafe-inline'` is needed because React sets inline `style`
+   attributes; removing it means moving every inline style into the stylesheet,
+   which is worth doing but is not done. The policy was verified by serving the
+   production build with the exact headers and running the full browser suite
+   against it (29/29, `TEST_REPORT.md` 5c); it reaches the live site with the next
+   deployment.
 6. **No dependency scanning in CI.** Versions are pinned; nothing audits them on
    a schedule.
 

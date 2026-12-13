@@ -111,11 +111,44 @@ work; the self-hosted fonts moved mobile LCP from 1.6s to 0.9s and CLS from 0.04
 to 0.002, because the page no longer waits on a Google Fonts stylesheet on two
 extra origins, and the two above-the-fold fonts are preloaded.
 
+## 5b. Accessibility scan (axe-core, WCAG 2.1 A and AA)
+
+Lighthouse gives one number; axe names the rule and the element. Three states are
+scanned, because most of the interface only exists after an analysis.
+
+```
+$ SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app npx playwright test tests/a11y.spec.ts
+  3 passed (8.7s)
+```
+
+No violations on the empty page, on a page with a full analysis rendered, or in
+the error state. That is a measurement of the rules axe checks, not a substitute
+for listening to the page with a screen reader.
+
+## 5c. The security headers, exercised
+
+The production build was served locally with the exact header set from
+`frontend/vercel.json` (`Content-Security-Policy`, `X-Frame-Options: DENY`,
+`Referrer-Policy`, `Permissions-Policy`, `nosniff`) and the whole suite was run
+against it, with the build pointing at the cross-origin API so `connect-src` was
+actually used:
+
+```
+$ SKILLSNAP_BASE_URL=http://127.0.0.1:5055 npx playwright test
+29 passed (46.3s)
+```
+
+29 of 29, so the policy blocks nothing the app needs. The policy itself reaches
+the live site with the next deployment, not before.
+
 ## 6. Not tested
 
 - No load test beyond the rate limits and single-request latency.
-- No penetration test, and no dependency scan.
-- No physical device, no Firefox or Safari, no screen reader.
+- No penetration test, and no dependency audit.
+- No physical device, no Firefox or Safari, no screen reader (axe is not one).
+- No CI has run. The workflow is written and its commands were run by hand here,
+  but GitHub refuses to accept a workflow file from a token without `workflow`
+  scope, so it is not in the repository yet (`ROADMAP.md`, P1-7).
 - No test of the 429 path against the live deployment: it is covered by 9 local
   tests, but triggering it live would spend the live bucket the browser suite
   needs.

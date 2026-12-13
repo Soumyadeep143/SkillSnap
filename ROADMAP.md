@@ -23,13 +23,13 @@ step, not implementation.
 
 | # | Item | Why | Blocked by |
 | :-- | :-- | :-- | :-- |
-| P1-1 | Content-Security-Policy header | Now trivial: fonts are self-hosted, no third-party origin remains | Nothing. Needs a browser pass to prove nothing breaks |
+| P1-1 | Content-Security-Policy and security headers | Fonts are self-hosted, so the policy is strict: no third-party origin at all | **IMPLEMENTING** — in `frontend/vercel.json`, verified locally under the exact headers (29/29). Reaches the live site with the next deployment; `style-src 'unsafe-inline'` still needed for React inline styles |
 | P1-2 | Shared rate-limit store | Two workers keep two counters today | Infrastructure decision: a Redis instance, or accept the doubling |
 | P1-3 | Cold-start removal | First analysis after idle waits for the free instance to wake | Money: a paid Render instance. A user decision |
 | P1-4 | Larger lexicon with a review process | Skills outside the 89 are invisible | A curated source and a review step |
 | P1-5 | Context-aware matching for `Go` and `R` | Two-letter skills are currently not matched at all | Regression tests that prove prose does not fire |
-| P1-6 | Accessibility pass with a screen reader | Lighthouse is not a screen reader | Nothing, but it needs a real session |
-| P1-7 | Dependency audit in CI | Versions are pinned, nothing watches them | A CI workflow |
+| P1-6 | Accessibility pass with a screen reader | Lighthouse is not a screen reader | **PARTIAL** — axe-core scans three states live with zero WCAG 2.1 A/AA violations, but no screen reader session has happened |
+| P1-7 | Tests and a dependency audit in CI | Versions are pinned and nothing watched them | **BLOCKED** — the workflow is written and its commands were run by hand, but GitHub refuses the push: `refusing to allow a Personal Access Token to create or update workflow .github/workflows/ci.yml without workflow scope`. Needs a token with `workflow` scope, or the file added from a browser session. The dependency audit is not written yet |
 
 ## P2 — new product surface, after P1
 
