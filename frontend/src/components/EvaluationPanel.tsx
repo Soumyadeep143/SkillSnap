@@ -55,7 +55,7 @@ export function EvaluationPanel({ evaluation, error, onRetry }: { evaluation: Ev
       </div>
 
       <div className="table-scroll">
-        <table className="table">
+        <table className="table table--stack">
           <thead>
             <tr>
               <th scope="col">Pair</th>
@@ -69,17 +69,19 @@ export function EvaluationPanel({ evaluation, error, onRetry }: { evaluation: Ev
           <tbody>
             {evaluation.results.map((row) => (
               <tr key={row.id}>
-                <td>
-                  <strong>{row.id}</strong>
-                  <div style={{ color: "var(--muted-2)", fontSize: 11 }}>{row.title}</div>
+                <td data-label="Pair">
+                  <span>
+                    <strong>{row.id}</strong>
+                    <div style={{ color: "var(--muted-2)", fontSize: 11 }}>{row.title}</div>
+                  </span>
                 </td>
-                <td className="num">{(row.accuracy * 100).toFixed(1)}%</td>
-                <td className="num">{row.score.toFixed(1)}</td>
-                <td>{row.verdict}</td>
-                <td className={row.pdf_roundtrip.identical_buckets ? "pass" : "fail"}>
+                <td className="num" data-label="Accuracy">{(row.accuracy * 100).toFixed(1)}%</td>
+                <td className="num" data-label="Score">{row.score.toFixed(1)}</td>
+                <td data-label="Verdict">{row.verdict}</td>
+                <td className={row.pdf_roundtrip.identical_buckets ? "pass" : "fail"} data-label="PDF">
                   {row.pdf_roundtrip.identical_buckets ? "same" : row.pdf_roundtrip.differences.join(", ")}
                 </td>
-                <td>
+                <td data-label="Misses">
                   {row.mismatches.length ? (
                     <span className="mismatch">
                       {row.mismatches

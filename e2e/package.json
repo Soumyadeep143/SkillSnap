@@ -1,0 +1,14 @@
+{
+  "name": "skillsnap-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright suite for SkillSnap: the analysis flow, the states, and the twelve viewports.",
+  "scripts": {
+    "test": "playwright test",
+    "test:live": "SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app playwright test",
+    "report": "playwright show-report results/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0"
+  }
+}

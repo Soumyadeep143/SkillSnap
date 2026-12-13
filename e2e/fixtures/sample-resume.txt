@@ -1,0 +1,24 @@
+PRIYA NAIR
+Backend Engineer - Bengaluru
+priya.nair@example.com
+
+SUMMARY
+Backend engineer with 3 years building Python services for logistics and payments.
+
+EXPERIENCE
+Senior Backend Engineer, RouteWorks (2023 - present)
+- Built and operated 14 Flask services behind an API gateway, handling 2.1M requests a day.
+- Migrated the order pipeline to PostgreSQL with partitioned tables, cutting p95 latency from 780 ms to 210 ms.
+- Packaged every service with Docker and deployed through GitHub Actions pipelines.
+- Added Redis caching for rate limits and session lookups.
+
+Backend Engineer, PayLoop (2021 - 2023)
+- Wrote REST APIs in Python and Django for merchant onboarding.
+- Ran the team's pytest suite and raised coverage from 61% to 88%.
+- Reviewed code and mentored two interns.
+
+SKILLS
+Python, Flask, Django, PostgreSQL, Redis, Docker, Git, pytest
+
+EDUCATION
+B.E. Computer Science, VTU, 2021

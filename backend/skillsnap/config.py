@@ -14,6 +14,14 @@ METRICS_PATH = Path(os.getenv("METRICS_PATH") or (BACKEND_DIR / "metrics.json"))
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(2 * 1024 * 1024)))
 MAX_TEXT_CHARS = int(os.getenv("MAX_TEXT_CHARS", "200000"))
 
+# Only these are accepted as uploads. A .docx or an image is refused before it is parsed.
+ALLOWED_UPLOAD_SUFFIXES = (".pdf", ".txt", ".md", ".text")
+
+# Rate limits, as "requests/seconds". In-process counters: see skillsnap/ratelimit.py.
+RATE_LIMIT_ANALYZE = os.getenv("RATE_LIMIT_ANALYZE", "12/60")
+RATE_LIMIT_GLOBAL = os.getenv("RATE_LIMIT_GLOBAL", "120/60")
+RATE_LIMIT_ENABLED = os.getenv("RATE_LIMIT_ENABLED", "1").strip().lower() not in {"0", "false", "no", "off"}
+
 
 def allowed_origins() -> list[str]:
     """Browser origins allowed to call /api/*.

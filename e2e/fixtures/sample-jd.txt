@@ -1,0 +1,17 @@
+Senior Backend Engineer - Fleet Platform
+
+What you will do
+- Own Python services that power dispatch and pricing.
+- Design PostgreSQL schemas and keep queries fast at scale.
+- Ship containers through CI/CD to production.
+
+Requirements
+- 4+ years of professional Python experience.
+- Strong PostgreSQL and SQL skills.
+- Hands-on Docker and Kubernetes experience.
+- Experience with AWS (ECS or EKS).
+- Infrastructure as code with Terraform.
+
+Nice to have
+- Experience with Kafka.
+- Familiarity with Redis.

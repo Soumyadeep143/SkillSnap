@@ -5,6 +5,7 @@ from typing import Any
 
 from . import lexicon
 from .evidence import find_evidence
+from .parse_quality import assess as assess_parse
 from .extract import Line, sections_present, to_lines
 from .requirements import parse_requirements
 
@@ -124,6 +125,7 @@ def analyze(resume_text: str, jd_text: str, resume_name: str = "", jd_name: str 
             "chars": len(resume_text),
             "lines": len(resume_lines),
             "sections": sections_present(resume_lines),
+            "parse_quality": assess_parse(resume_lines),
         },
         "job": {
             "name": jd_name or None,
@@ -132,6 +134,7 @@ def analyze(resume_text: str, jd_text: str, resume_name: str = "", jd_name: str 
             "requirements": len(requirements),
             "required": sum(1 for item in requirements if item.priority == "required"),
             "preferred": sum(1 for item in requirements if item.priority == "preferred"),
+            "parse_quality": assess_parse(jd_lines),
         },
         "score": {
             "value": score,

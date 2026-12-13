@@ -28,3 +28,14 @@ def pairs():
     from skillsnap import config
 
     return json.loads((config.FIXTURE_DIR / "pairs.json").read_text())["pairs"]
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiters():
+    """Empty the in-process counters before each test, so one test's requests
+    cannot rate-limit another test."""
+    from skillsnap import api as api_module
+
+    api_module._analyze_limiter.reset()
+    api_module._global_limiter.reset()
+    yield

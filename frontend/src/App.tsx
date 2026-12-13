@@ -4,6 +4,7 @@ import type { Analysis, Evaluation } from "./types";
 import { Header } from "./components/Header";
 import { InputPanel } from "./components/InputPanel";
 import { ScorePanel } from "./components/ScorePanel";
+import { ParseSummary } from "./components/ParseSummary";
 import { Buckets } from "./components/Buckets";
 import { EvaluationPanel } from "./components/EvaluationPanel";
 import { Footer } from "./components/Footer";
@@ -18,6 +19,9 @@ export default function App() {
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [result, setResult] = useState<Analysis | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The free API instance sleeps when idle, so a first analysis can take most of a minute.
+  // Say so instead of leaving a spinner with no explanation.
+  const [slow, setSlow] = useState(false);
 
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [evalError, setEvalError] = useState<string | null>(null);
@@ -63,6 +67,8 @@ export default function App() {
   async function runAnalysis() {
     setStatus("loading");
     setError(null);
+    setSlow(false);
+    const slowTimer = window.setTimeout(() => setSlow(true), 4000);
     try {
       const payload = await analyze({ resumeFile, resumeText, jdFile, jdText });
       setResult(payload);
@@ -71,6 +77,9 @@ export default function App() {
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "The analysis could not be completed.");
       setStatus("error");
+    } finally {
+      window.clearTimeout(slowTimer);
+      setSlow(false);
     }
   }
 
@@ -131,13 +140,16 @@ export default function App() {
               setResult(null);
               setStatus("idle");
               setError(null);
+              setSlow(false);
             }}
           >
             Clear
           </button>
           <Status busy={status === "loading"} error={status === "error"}>
             {status === "loading"
-              ? "Extracting lines, matching skills, scoring."
+              ? slow
+                ? "Still working. The API sleeps when it is idle, so the first analysis after a quiet spell can take up to a minute to wake it. The tab can stay in the background."
+                : "Extracting lines, matching skills, scoring."
               : !resumeReady || !jdReady
                 ? "Both documents need at least 40 characters, or a file."
                 : null}
@@ -166,6 +178,7 @@ export default function App() {
                 </p>
               </div>
               <ScorePanel result={result} />
+              <ParseSummary result={result} />
             </section>
 
             <section className="section" aria-labelledby="buckets-heading">

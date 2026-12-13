@@ -107,6 +107,30 @@ def _score_pair(pair: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _git_commit() -> str:
+    """The commit whose code produced these numbers.
+
+    GIT_COMMIT wins when a build sets it; otherwise ask the checkout, so the
+    published file names a real commit instead of "unknown".
+    """
+    explicit = os.getenv("GIT_COMMIT", "").strip()
+    if explicit:
+        return explicit
+    try:
+        import subprocess
+
+        result = subprocess.run(
+            ["git", "-C", str(config.REPO_DIR), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=True,
+        )
+        return result.stdout.strip() or "unknown"
+    except Exception:  # noqa: BLE001 - git may be absent; "unknown" is honest
+        return "unknown"
+
+
 def run(fixture_path: Path | None = None) -> dict[str, Any]:
     path = fixture_path or (config.FIXTURE_DIR / "pairs.json")
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -119,7 +143,7 @@ def run(fixture_path: Path | None = None) -> dict[str, Any]:
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "version": config.APP_VERSION,
-        "git_commit": os.getenv("GIT_COMMIT", "unknown"),
+        "git_commit": _git_commit(),
         "fixture_file": str(path.name),
         "pairs": len(pairs),
         "duration_ms": int((time.time() - started) * 1000),

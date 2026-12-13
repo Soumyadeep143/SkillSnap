@@ -8,16 +8,20 @@
       name="description"
       content="Paste a resume and a job description. See which required skills the resume proves, which it does not, and the exact resume line behind every match."
     />
+    <meta name="theme-color" content="#f5f6fa" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="max-width: 62ch; margin: 24px auto; padding: 0 16px; font-family: system-ui, sans-serif">
+        SkillSnap runs in the browser: it reads the two documents you paste and asks the API to match them. JavaScript is
+        off here, so there is nothing to show. The API itself works without a browser — see
+        <a href="https://github.com/Soumyadeep143/SkillSnap">the repository</a> for the endpoints.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

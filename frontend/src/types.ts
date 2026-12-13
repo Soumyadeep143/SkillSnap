@@ -20,8 +20,24 @@ export interface MatchItem {
   evidence: Evidence[];
 }
 
+export interface ParseCheck {
+  name: string;
+  passed: boolean;
+  penalty: number;
+  detail: string;
+}
+
+export interface ParseQuality {
+  score: number;
+  label: "high" | "partial" | "low";
+  lines: number;
+  sections: string[];
+  checks: ParseCheck[];
+  method: string;
+}
+
 export interface Analysis {
-  resume: { name: string | null; chars: number; lines: number; sections: string[] };
+  resume: { name: string | null; chars: number; lines: number; sections: string[]; parse_quality: ParseQuality };
   job: {
     name: string | null;
     chars: number;
@@ -29,6 +45,7 @@ export interface Analysis {
     requirements: number;
     required: number;
     preferred: number;
+    parse_quality: ParseQuality;
   };
   score: {
     value: number;
@@ -46,7 +63,12 @@ export interface Analysis {
   by_category: { category: string; proven: number; total: number; earned: number; weight: number; ratio: number }[];
   resume_skills_not_requested: { skill: string; category: string; line: string; line_index: number }[];
   warnings: string[];
-  meta: { version: string; lexicon: { skills: number; aliases: number; note: string }; analysed_at: string };
+  meta: {
+    version: string;
+    lexicon: { skills: number; aliases: number; note: string };
+    analysed_at: string;
+    retention: string;
+  };
 }
 
 export interface EvaluationPair {
