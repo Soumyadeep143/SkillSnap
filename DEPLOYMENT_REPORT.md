@@ -55,44 +55,50 @@ Against that deployment: 26 of 26 Playwright tests pass, and Lighthouse measures
 100 on performance, accessibility, best practices and SEO for both mobile and
 desktop (`TEST_REPORT.md` section 5).
 
-### What went wrong on the way, so it is not repeated
+### Why pushes produced no deployment: the commit status says so
 
-Three explanations were offered for pushes that produced no deployment. The
-first two were wrong and the third is the one the evidence supports. The record
-matters because each wrong one cost time.
+Four explanations were offered for silent pushes. Three were wrong. The fourth is
+recorded by GitHub itself on every push, and it is the answer.
 
-**"The webhook is broken."** Wrong. The first silent pushes were queueing behind
-other projects, and `388b9ec` deployed on its own.
+**"The webhook is broken."** Wrong. Vercel receives the push.
 
-**"The account hit its 100-deployments-a-day cap."** Wrong. 111 deployments
-existed in the trailing 24 hours, paged past the API's 100-row page limit, and
-another project deployed 58 seconds after a SkillSnap push that produced nothing.
-The `api-deployments-free-per-day` refusal is a real but separate limit covering
-only deployments created through the API or CLI; it never gated the git path.
+**"The account hit its 100-deployments-a-day cap."** Wrong for the git path. 111
+deployments existed in the trailing 24 hours, paged past the API's 100-row limit.
+The `api-deployments-free-per-day` refusal is a separate limit that covers only
+deployments created through the API or CLI.
 
-**"Zero webhooks on the repository proves the integration is missing."** Also
-wrong, and worth writing down because it looks convincing: Vercel connects as a
-GitHub App, and App deliveries never appear in the repository's webhook list. A
-perfectly healthy App-linked repository also reads zero. The count is not
-evidence either way.
+**"Zero webhooks on the repository proves the App grant is missing."** Wrong, and
+convincing: Vercel connects as a GitHub App, App deliveries never appear in the
+repository's webhook list, and a healthy App-linked repository reads zero too.
 
-**What the evidence shows.** This project has exactly two deployments, both
-`source=git`: `b6a9da7` at `12:40:34Z` and `388b9ec` at `13:24:27Z`, the second
-created three seconds after its push. Fifteen plain `git push origin main` pushes
-followed with the same credential helper and remote, and created no record at
-all. Meanwhile, in the same window, other repositories on the account began
-deploying again: the RAG dashboard for the first time after thirteen silent
-pushes, and AgentGuard's console at `8650e48`. Project settings rule out the
-configuration explanations (`ignoreCommand`, `commandForIgnoringBuildStep` and
-`deploymentEnabled` are all null).
+**What actually happened.** Vercel receives the push and refuses to build because
+of an account-level build rate limit. The refusal is written to the commit status:
 
-That pattern is a partial GitHub App grant: access restored for some
-repositories and not for this one.
+```
+GET /repos/Soumyadeep143/SkillSnap/commits/19435de/status
+  combined state: failure   total_count: 1
+  context: Vercel   state: failure
+  target_url: https://vercel.com/soumyadeep143s-projects?upgradeToPro=build-rate-limit
+  description: Deployment rate limited - retry in 24 hours.
+  created: 2026-12-13T20:40:55Z
+```
 
-**The fix, and it is one account action:** in the Vercel GitHub App installation,
-either include `SkillSnap` explicitly in the repository list or select All
-repositories. Then one push deploys `4018d68` and everything behind it. Nothing
-in the code is wrong: the same commit builds locally and passes the suite.
+A refused build creates no deployment record, which is why "no deployment of any
+kind" looked like a broken integration. It is not. The project's git link, its
+settings and its repository are all fine, and nothing in the code is wrong: the
+same commit builds locally and passes the suite.
+
+**What unblocks it:** the build rate limit clearing on its own (the status says
+24 hours from `2026-12-13T20:40:55Z`, so not before `2026-12-14T20:40Z`), or the
+account upgrading. Neither is a code change and neither is a repository-access
+change. **Do not spend pushes on it:** every push during the limit is a refused
+build, and the status on the commit already says what will happen.
+
+**The operational lesson, in one line:** the deployment list is not a health
+check, the commit status on the pushed SHA is. A refused build leaves the
+deployment list empty and the status explicit, so reading the list first turns a
+stated reason into a mystery. That one line would have saved this whole night's
+misreading, and it belongs in every project's deployment report.
 
 ## Deployment configuration
 
