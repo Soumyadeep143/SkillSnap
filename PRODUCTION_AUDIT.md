@@ -63,7 +63,9 @@ hit.
 | Evidence integrity | PASS | Every quoted line is verbatim from the input, now asserted for all five fixtures |
 | Error handling | PASS | Typed errors map to 400/413/422/429 with a JSON body; the browser shows the message and a retry |
 | Evaluation harness | PASS | `python -m skillsnap.evaluate` re-runs the labelled pairs through the real pipeline, including a PDF round-trip |
-| Dependency pinning | PASS | `requirements.txt` upper-bounds Flask, pypdf, reportlab, gunicorn |
+| Dependency pinning | PASS | `requirements.txt` upper-bounds Flask, pypdf, gunicorn; release tools are separate |
+| Dependency audit | MISSING → added | `pip-audit` and `npm audit` run and recorded. Found `pillow` 12.3.0 with eight advisories pulled in by `reportlab`, which the API never imports; moved to the dev set, so the production set audits clean |
+| Observability | MISSING → added | One JSON log line per request with a request id, duration and hashed client tag; `X-Request-Id` echoed; the body is never logged. No error reporter: single stateless service, nothing to read it |
 
 ### Deployment
 

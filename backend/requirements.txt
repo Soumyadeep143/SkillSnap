@@ -1,4 +1,4 @@
+# What the API needs to serve a request. Nothing here is a build or release tool.
 Flask>=3.0,<4
 pypdf>=4.2,<7
-reportlab>=4.0,<5
 gunicorn>=22,<24

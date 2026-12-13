@@ -6,7 +6,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from . import config
+from . import config, observability
 
 log = logging.getLogger("skillsnap")
 
@@ -20,6 +20,7 @@ def create_app() -> Flask:
     app.json.sort_keys = False
 
     app.register_blueprint(api_bp)
+    observability.install(app)
     _register_frontend(app)
 
     @app.errorhandler(UnsupportedFormat)

@@ -59,6 +59,26 @@ user's result later. All three would need a deliberate product decision.
 Everything in step 3 onwards is pure: same input, same output, no clock, no
 randomness, no network.
 
+## Observability
+
+One JSON line per request on stdout, which Render collects:
+
+```json
+{"event":"request","request_id":"4d7c33c5a7c649ab","method":"POST","path":"/api/analyze",
+ "status":429,"duration_ms":0.1,"request_bytes":1546,"client_tag":"12ca17b49af2"}
+```
+
+The request id is generated (or taken from an inbound `X-Request-Id`) and echoed
+in the response header, so a user's report can be matched to a line. The client is
+a 12-character hash of the address, enough to group a client's requests and to
+debug a rate limit without storing where anyone is. The body is never logged:
+`tests/test_observability.py` posts a unique marker and asserts it appears in no
+log record.
+
+There is no error reporter and no dashboard. For a single stateless service with
+a health endpoint and request logs, adding one would be infrastructure without a
+reader.
+
 ## Why dictionary matching, not a model
 
 Every claim in the product has to be checkable by eye. A quoted line either
@@ -88,6 +108,9 @@ the page says so rather than calling 94.9% an accuracy claim on hiring.
   A push to `main` deploys. No server-side code, no edge functions.
 - **Render** runs `gunicorn app:app --workers 2 --timeout 120` from `backend/`,
   health check `/api/health`. The free instance sleeps when idle.
+- `requirements.txt` is what the server needs to answer a request. `reportlab`
+  and `pytest` are in `requirements-dev.txt`, because they generate and check the
+  evaluation at release time and a request never touches them.
 - Two gunicorn workers mean two independent rate-limit counters, so a client can
   reach up to twice the configured limit. Stated in `SECURITY_REVIEW.md` rather
   than papered over.

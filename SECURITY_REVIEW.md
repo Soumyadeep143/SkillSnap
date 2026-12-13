@@ -65,8 +65,16 @@ uploaded files and is open to the internet.
    production build with the exact headers and running the full browser suite
    against it (29/29, `TEST_REPORT.md` 5c); it reaches the live site with the next
    deployment.
-6. **No dependency scanning in CI.** Versions are pinned; nothing audits them on
-   a schedule.
+6. **The dependency audit is manual.** `pip-audit` and `npm audit` are run and
+   recorded in `TEST_REPORT.md` 5e, but nothing runs them on a schedule: that is
+   the CI item blocked on token scope.
+7. **`reportlab` and `pillow` are release tools, not server dependencies.** The
+   API never imports them; they generate the evaluation's PDFs. They were in
+   `requirements.txt` until this pass, which put `pillow` 12.3.0 and its eight
+   advisories on the server for no reason. Production is now Flask, pypdf and
+   gunicorn, and `pip-audit -r requirements.txt` reports no known
+   vulnerabilities. The dev set still carries the pillow advisories because the
+   fix (13.0.0) is not published yet.
 
 ## What changed in this pass, and why it mattered
 

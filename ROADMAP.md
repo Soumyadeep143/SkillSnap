@@ -29,7 +29,7 @@ step, not implementation.
 | P1-4 | Larger lexicon with a review process | Skills outside the 89 are invisible | A curated source and a review step |
 | P1-5 | Context-aware matching for `Go` and `R` | Two-letter skills are currently not matched at all | Regression tests that prove prose does not fire |
 | P1-6 | Accessibility pass with a screen reader | Lighthouse is not a screen reader | **PARTIAL** — axe-core scans three states live with zero WCAG 2.1 A/AA violations, but no screen reader session has happened |
-| P1-7 | Tests and a dependency audit in CI | Versions are pinned and nothing watched them | **BLOCKED** — the workflow is written and its commands were run by hand, but GitHub refuses the push: `refusing to allow a Personal Access Token to create or update workflow .github/workflows/ci.yml without workflow scope`. Needs a token with `workflow` scope, or the file added from a browser session. The dependency audit is not written yet |
+| P1-7 | Tests and a dependency audit in CI | Versions are pinned and nothing watched them | **BLOCKED** — the dependency audit is written and run (`pip-audit`, `npm audit`, results in `TEST_REPORT.md` 5e), and the CI workflow is written, but GitHub refuses the push: `refusing to allow a Personal Access Token to create or update workflow .github/workflows/ci.yml without workflow scope`. Needs a token with `workflow` scope, or the file added from a browser session. Until then both suites and both audits are run by hand |
 
 ## P2 — new product surface, after P1
 

@@ -1,2 +1,7 @@
+# Release and test tooling. Not installed on the API server: reportlab (and the
+# pillow it pulls in) is used only to generate the evaluation's PDFs, and a
+# request never touches it. See SECURITY_REVIEW.md.
 -r requirements.txt
 pytest>=8,<9
+reportlab>=4.0,<5
+pip-audit>=2.7,<3

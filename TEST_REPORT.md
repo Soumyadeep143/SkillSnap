@@ -11,7 +11,7 @@ $ cd backend && python -m pytest tests -q
 39 passed in 1.00s
 ```
 
-39 tests, up from 21 at the baseline. Nothing was removed or skipped. What the
+43 tests, up from 21 at the baseline. Nothing was removed or skipped. What the
 new tests cover:
 
 | File | Tests | What they assert |
@@ -19,6 +19,7 @@ new tests cover:
 | `tests/test_api.py` (existing) | 9 | Health, lexicon, JSON and PDF analysis, validation, evaluation matches a fresh run, sample pair, 404 |
 | `tests/test_pipeline.py` (existing) | 12 | Lexicon inflections and false positives, section and bullet extraction, PDF round-trip, priority from headings, evidence prefers context over a bare list, every proven skill has evidence, score equals the stated arithmetic, buckets disjoint and complete, no-requirements raises |
 | `tests/test_limits.py` | 9 | Window parsing, sliding-window roll-forward, per-client 429 with `Retry-After` and `limit` body, per-`X-Forwarded-For` isolation, health advertises limits, wrong extension refused before parsing, `.pdf` without a header refused, oversize → 413, limits can be switched off |
+| `tests/test_observability.py` | 4 | Request id on every response, a supplied id kept, one JSON log line with a duration and a hashed client tag, and a marker string proving the document body never reaches the log |
 | `tests/test_parsing.py` | 9 | Scanned PDF reported (not scored), password-protected PDF refused, scanned PDF → 422 through the API, parse quality rewards a clean resume, flags a collapsed extraction, appears in the payload, `no-store` + retention sentence, **every quoted line verbatim from its document for all five fixture pairs**, an analysis writes nothing to disk |
 
 ## 2. Browser suite
@@ -140,6 +141,47 @@ $ SKILLSNAP_BASE_URL=http://127.0.0.1:5055 npx playwright test
 
 29 of 29, so the policy blocks nothing the app needs. The policy itself reaches
 the live site with the next deployment, not before.
+
+## 5d. Latency and payload size
+
+A full analysis (parse both documents, match, score) over the bundled pair, 60
+sequential requests against the local server, default configuration except a
+raised rate limit so the measurement is not a rate-limit test:
+
+```
+n=60  p50=51.8ms  p95=96.7ms  p99=132.9ms  min=50.1  max=132.9
+```
+
+The production build:
+
+| Asset | Size | Gzip |
+| :-- | --: | --: |
+| App JS | 165.9 kB | **52.3 kB** |
+| App CSS | 18.0 kB | **4.3 kB** |
+| Fonts (4 woff2, latin subset) | 94.4 kB | already compressed |
+
+No charting library, no UI framework, no icon font. The JS is React plus this
+app.
+
+## 5e. Dependency audit
+
+```
+$ pip-audit -r backend/requirements.txt
+No known vulnerabilities found
+
+$ pip-audit -r backend/requirements-dev.txt
+pillow 12.3.0  CVE-2026-96778 / GHSA-78g4-xqwv-q3g8 / CVE-2026-128067 / CVE-2026-128066   fix: 13.0.0
+
+$ cd frontend && npm audit          -> found 0 vulnerabilities
+$ cd e2e && npm audit               -> found 0 vulnerabilities
+```
+
+`reportlab` (and the `pillow` it pulls in) was in the production requirements
+although the API never imports it: it exists to generate the evaluation's PDFs at
+release time. It now lives in `requirements-dev.txt`, so the server ships Flask,
+pypdf and gunicorn only, and that set audits clean. The pillow findings that
+remain are in the release tooling, and the fix version (13.0.0) is not published
+yet, so they cannot be upgraded away today.
 
 ## 6. Not tested
 
