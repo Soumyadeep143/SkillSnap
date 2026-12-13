@@ -5,6 +5,8 @@ import { Header } from "./components/Header";
 import { InputPanel } from "./components/InputPanel";
 import { ScorePanel } from "./components/ScorePanel";
 import { ParseSummary } from "./components/ParseSummary";
+import { SectionCoverage } from "./components/SectionCoverage";
+import { downloadReport } from "./report";
 import { Buckets } from "./components/Buckets";
 import { EvaluationPanel } from "./components/EvaluationPanel";
 import { Footer } from "./components/Footer";
@@ -179,6 +181,15 @@ export default function App() {
               </div>
               <ScorePanel result={result} />
               <ParseSummary result={result} />
+              <div className="actions">
+                <button type="button" className="button" onClick={() => downloadReport(result)}>
+                  Download report (.md)
+                </button>
+                <span className="status">
+                  A Markdown file built from what is on this page: the arithmetic, every quoted line, and what the score
+                  is not. Nothing is uploaded again.
+                </span>
+              </div>
             </section>
 
             <section className="section" aria-labelledby="buckets-heading">
@@ -193,6 +204,7 @@ export default function App() {
                   Resume sections found: {result.resume.sections.length ? result.resume.sections.join(", ") : "none detected"}.
                 </p>
               </div>
+              <SectionCoverage result={result} />
               <Buckets result={result} />
             </section>
 

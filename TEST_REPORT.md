@@ -26,7 +26,7 @@ new tests cover:
 
 ```
 $ cd e2e && SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
-26 passed (36.1s)
+31 passed (41.6s)
 ```
 
 | File | Tests | Covers |
@@ -35,6 +35,7 @@ $ cd e2e && SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
 | `analyze.spec.ts` | 3 | Sample pair: score equals the arithmetic shown, every proven skill quotes a line with a number, buckets disjoint and complete, counts match, the ledger matches, the "no known skill" refusal shows a reason and no score, Clear resets |
 | `upload.spec.ts` | 3 | A real PDF produces the same score and buckets as the same text, the parser summary appears, a `.png` is not attached, file and text replace each other |
 | `states.spec.ts` | 5 | Empty, too-short, error, scanned-PDF and loading states |
+| `report.spec.ts` | 2 | The downloaded Markdown repeats the score, the arithmetic and every quoted line, and states what the score is not; section coverage counts add up to the proven bucket |
 | `viewports.spec.ts` | 13 | Twelve viewports with a real analysis rendered: no overflow, 40px touch targets below 761px, screenshots; plus the table-to-cards check at 390 |
 
 Run twice: against a local server on the production build, then against the live
@@ -42,14 +43,14 @@ URL once the deployment landed.
 
 ```
 $ SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
-26 passed (36.1s)
+31 passed (41.6s)
 
 $ SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app npx playwright test
 13 passed (22.7s)     # smoke, analyze, upload, states
 13 passed (20.9s)     # the twelve viewports and the table-to-cards check
 ```
 
-26 of 26 pass against the live deployment of `388b9ec`.
+26 of 26 passed against the live deployment of `388b9ec`; the five tests added since (axe and the report) have run locally, not yet live.
 
 ## 3. Live API, probed with curl
 
