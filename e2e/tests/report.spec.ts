@@ -65,3 +65,27 @@ test("section coverage counts the quoted lines by the section they came from", a
   const counts = (await coverage.locator(".coverage__count").allInnerTexts()).map((text) => Number(text.match(/\d+/)?.[0] ?? 0));
   expect(counts.reduce((total, value) => total + value, 0)).toBe(provenCount);
 });
+
+test("the gap arithmetic adds up and is labelled as arithmetic", async ({ page }) => {
+  await runFixture(page);
+
+  const cards = page.locator(".match--gap .gap-value");
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+
+  const perCard = await cards.allInnerTexts();
+  const values = perCard.map((text) => Number(text.match(/([\d.]+) points/)?.[1] ?? 0));
+  expect(values.every((value) => value > 0 && value <= 100)).toBe(true);
+
+  // The total is the sum of the cards, capped at what is left of 100.
+  const total = await page.locator(".gap-total b").innerText();
+  const shown = Number(total.match(/([\d.]+)/)?.[1]);
+  const score = Number((await page.locator(".score__value").innerText()).trim());
+  const expected = Math.min(100 - score, values.reduce((sum, value) => sum + value, 0));
+  // The total is computed from full precision; each card is rounded for display,
+  // so summing the rounded cards can differ by a few tenths.
+  expect(Math.abs(shown - expected)).toBeLessThanOrEqual(0.5);
+
+  // It does not promise an outcome.
+  await expect(page.locator(".gap-total")).toContainText("not a prediction");
+});

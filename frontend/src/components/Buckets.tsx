@@ -31,7 +31,15 @@ function ProvenCard({ item }: { item: MatchItem }) {
   );
 }
 
-function GapCard({ item }: { item: MatchItem }) {
+/** What proving this requirement would add, from the stated formula:
+ *  100 × weight × (1 − credit) ÷ the denominator already printed on the page.
+ *  Arithmetic, not advice. */
+function pointsFor(item: MatchItem, denominator: number): number {
+  if (denominator <= 0) return 0;
+  return (100 * item.weight * (1 - item.credit)) / denominator;
+}
+
+function GapCard({ item, denominator }: { item: MatchItem; denominator: number }) {
   const weak = item.evidence[0];
   return (
     <article className="match match--gap">
@@ -44,6 +52,10 @@ function GapCard({ item }: { item: MatchItem }) {
       </div>
       <span className="jd-line">
         Job asks: <b>{item.jd_line}</b>
+      </span>
+      <span className="gap-value">
+        Proving this adds {pointsFor(item, denominator).toFixed(1)} points
+        {item.priority === "preferred" ? " (preferred, so it weighs less)" : ""}
       </span>
       {weak ? (
         <>
@@ -89,7 +101,16 @@ export function Buckets({ result }: { result: Analysis }) {
           <span className="bucket__count">{result.not_proven.length}</span>
         </div>
         {result.not_proven.length ? (
-          result.not_proven.map((item) => <GapCard key={item.skill} item={item} />)
+          <>
+            <p className="gap-total">
+              Closing every gap below is worth up to{" "}
+              <b>{Math.min(100 - result.score.value, result.not_proven.reduce((total, item) => total + pointsFor(item, result.score.denominator), 0)).toFixed(1)} points</b>{" "}
+              on this scale. Arithmetic from the formula above, not a prediction that the job would be offered.
+            </p>
+            {result.not_proven.map((item) => (
+              <GapCard key={item.skill} item={item} denominator={result.score.denominator} />
+            ))}
+          </>
         ) : (
           <p className="method">Every skill the job named is proven by a resume line.</p>
         )}
