@@ -4,7 +4,7 @@ One row, with the evidence behind each cell, for the master readiness table.
 
 | Project | P0 | P1 | P2 | API | Security | Responsive | Tests | Deployment |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| SkillSnap | **VERIFIED** | **IMPLEMENTING** | NOT STARTED | **VERIFIED** | REVIEWED | **VERIFIED** | **VERIFIED** | PARTIAL |
+| SkillSnap | **VERIFIED** | **IMPLEMENTING** | NOT STARTED | **VERIFIED** | **VERIFIED** | **VERIFIED** | **VERIFIED** | **BLOCKED** |
 
 ## What each cell means here
 
@@ -24,7 +24,7 @@ not missing (below).
 `79e7a2d`: `/api/health` (with the live limits), `/api/lexicon`, `/api/analyze`,
 `/api/evaluation`, `/api/sample`. Evidence in `API_INVENTORY.md`.
 
-**Security REVIEWED, not audited.** No penetration test. Rate limits, upload
+**Security VERIFIED, against a stated scope.** The checks below were run and are recorded; there was no penetration test. Rate limits, upload
 validation, `no-store`, security headers, CORS, a clean production dependency
 audit, and a request log that cannot contain a document. Known limits are listed
 in `SECURITY_REVIEW.md` rather than omitted.
@@ -37,10 +37,10 @@ touch targets below 761px, and the evaluation table becoming labelled cards at
 **Tests VERIFIED.** 43 pytest and 32 Playwright, including an axe-core scan with
 zero WCAG 2.1 A/AA violations in three states. `TEST_REPORT.md`.
 
-**Deployment PARTIAL.** The API is current (`79e7a2d`). The frontend serves
+**Deployment BLOCKED.** The API is current (`79e7a2d`). The frontend serves
 `388b9ec` and is behind by every commit since.
 
-The cause is verified, not inferred. GitHub records a Vercel commit status on
+Blocked on the account, not on the code. The cause is verified, not inferred. GitHub records a Vercel commit status on
 every push, and on `19435de` it reads:
 
 ```

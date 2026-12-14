@@ -28,6 +28,13 @@ export function ScorePanel({ result }: { result: Analysis }) {
             {`weights: required ${score.weights.required} · preferred ${score.weights.preferred}   credit: proven ${score.credit.proven} · listed-only ${score.credit.listed} · missing ${score.credit.missing}`}
           </p>
           <p className="method">{score.method}</p>
+          <p className="method">
+            Bands:{" "}
+            {score.bands
+              .map(([threshold, label]) => (threshold > 0 ? `${threshold.toFixed(0)} and above reads ${label}` : `below that reads ${label}`))
+              .join(", ")}
+            . The score is about the skills this job names, and nothing else.
+          </p>
           <div className="counts">
             <div className="count">
               <span className="count__value">{score.counts.proven}</span>

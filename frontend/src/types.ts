@@ -115,3 +115,18 @@ export interface Sample {
   jd_text: string;
   note: string;
 }
+
+export interface LexiconEntry {
+  skill: string;
+  category: string;
+  aliases: string[];
+}
+
+export interface Lexicon {
+  skills: number;
+  aliases: number;
+  categories: Record<string, number>;
+  implies: Record<string, string[]>;
+  note: string;
+  entries: LexiconEntry[];
+}

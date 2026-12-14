@@ -1,4 +1,4 @@
-import type { Analysis, Evaluation, Sample } from "./types";
+import type { Analysis, Evaluation, Lexicon, Sample } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
 
@@ -70,3 +70,4 @@ export function analyze(input: {
 
 export const getEvaluation = () => request<Evaluation>("/api/evaluation");
 export const getSample = () => request<Sample>("/api/sample");
+export const getLexicon = () => request<Lexicon>("/api/lexicon");

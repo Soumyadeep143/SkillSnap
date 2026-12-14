@@ -6,6 +6,7 @@ import { InputPanel } from "./components/InputPanel";
 import { ScorePanel } from "./components/ScorePanel";
 import { ParseSummary } from "./components/ParseSummary";
 import { SectionCoverage } from "./components/SectionCoverage";
+import { TaxonomyPanel } from "./components/TaxonomyPanel";
 import { downloadReport } from "./report";
 import { Buckets } from "./components/Buckets";
 import { EvaluationPanel } from "./components/EvaluationPanel";
@@ -263,6 +264,7 @@ export default function App() {
             </p>
           </div>
           <EvaluationPanel evaluation={evaluation} error={evalError} onRetry={() => void loadEvaluation()} />
+          <TaxonomyPanel />
         </section>
 
         <Footer />

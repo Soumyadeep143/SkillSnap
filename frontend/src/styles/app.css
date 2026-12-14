@@ -323,6 +323,14 @@ a.chip--quiet:hover { border-color: var(--accent); color: var(--accent-ink); }
 .fail { color: var(--gap); font-weight: 600; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
+/* taxonomy */
+.input {
+  width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  padding: 10px 12px; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface);
+}
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(63, 75, 196, 0.14); }
+.aliases { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+
 /* states */
 .skeleton {
   border-radius: 8px;
