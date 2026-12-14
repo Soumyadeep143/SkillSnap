@@ -27,16 +27,26 @@ import re
 import sys
 from pathlib import Path
 
-# Value shapes only. Each entry is (name, pattern). Nothing here matches a
-# placeholder: the placeholders in this repository are obvious words, not
-# credential-shaped strings.
+# Value shapes only. Each entry is (name, pattern).
+#
+# There is deliberately NO placeholder filter here, no "skip a match near the
+# word example/fake/test" rule. That filter is how a scanner reports PASS on a
+# real key: another project planted keys next to the word "fake" and its
+# 70-character placeholder window swallowed both. This scanner runs on a build
+# artifact, not on a template, so there is nothing legitimate for a filter to
+# suppress: the only placeholder this repository ships is the literal
+# "https://your-api-host", which matches no pattern below. If a false positive
+# ever appears, narrow the pattern, do not add a suppression window.
 CREDENTIAL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("google-api-key", re.compile(rb"AIza[0-9A-Za-z_-]{35}")),
-    ("openai-key", re.compile(rb"sk-[A-Za-z0-9]{32,}")),
+    # Real keys carry a family prefix with hyphens: sk-proj-, sk-svcacct-,
+    # sk-admin-. A pattern that allowed only alphanumerics after "sk-" would
+    # silently miss every one of them.
+    ("openai-key", re.compile(rb"sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{24,}")),
     ("anthropic-key", re.compile(rb"sk-ant-[A-Za-z0-9_-]{20,}")),
     ("github-token", re.compile(rb"gh[pousr]_[A-Za-z0-9]{36,}")),
     ("github-fine-grained", re.compile(rb"github_pat_[A-Za-z0-9_]{22,}")),
-    ("aws-access-key", re.compile(rb"AKIA[0-9A-Z]{16}")),
+    ("aws-access-key", re.compile(rb"(?:AKIA|ASIA)[0-9A-Z]{16}")),
     ("slack-token", re.compile(rb"xox[baprs]-[0-9A-Za-z-]{10,}")),
     ("jwt", re.compile(rb"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
     ("private-key", re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----")),

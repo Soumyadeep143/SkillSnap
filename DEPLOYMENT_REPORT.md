@@ -181,10 +181,29 @@ Measured on the current artifact:
 | Credential-shaped values | 0 (scanned for Google, OpenAI, Anthropic, GitHub, AWS, Slack, JWT, private-key and Vercel-OIDC shapes) |
 | Verdict | PASS |
 
-The check was also proved to fail: on a copy of the artifact with a planted
-`sk-` key in the bundle and a `static/.env.production` file added, it reported
-1 env-shaped file and 1 credential-shaped match, named the file and the pattern
-without printing the value, and exited 1.
+The check is proved to fail, per provider, by `backend/tests/test_artifact_scan.py`
+(14 tests): one realistic key shape per provider is planted in a file and the
+script must name the pattern and exit 1, without printing the value. Planting a
+key next to the words "fake", "test", "example" and "placeholder" is also a test,
+because that is the shape of the failure that matters.
+
+### Two scanner defects found by testing it, and fixed
+
+**Too narrow.** The OpenAI pattern was `sk-[A-Za-z0-9]{32,}`, which matches no key
+OpenAI actually issues: real keys carry a family prefix with hyphens (`sk-proj-`,
+`sk-svcacct-`, `sk-admin-`). Proved: against a realistic `sk-proj-` key the old
+pattern returns False and the current one returns True. Reverting the pattern
+makes three of the scanner's tests fail, so the fix cannot be quietly undone. The
+AWS pattern also gained the `ASIA` prefix, which is the same key in temporary
+form.
+
+**No placeholder filter, on purpose.** This scanner never skips a match near the
+word "fake" or "example". Another project's scanner reported PASS on a planted
+key because a 70-character placeholder window swallowed it: the filter that stops
+false positives on template lines is the same filter that swallows a true
+positive. This scanner runs on a build artifact, not a template, so there is
+nothing legitimate for a filter to suppress. If a false positive ever appears,
+the fix is a narrower pattern, not a suppression window.
 
 This matters more here than on a function-based project. There is no filePathMap
 to inspect, but every `VITE_`-prefixed variable is inlined into the bundle at
