@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ApiError, getLexicon } from "../api";
 import type { Lexicon } from "../types";
 
@@ -8,11 +8,39 @@ import type { Lexicon } from "../types";
  * on this page, so the list is the honest limit of the tool and it belongs where
  * a user can see it.
  */
-export function TaxonomyPanel() {
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** A whole-word, case-insensitive search of the resume for a term the user names.
+ *  Deliberately not folded into the score: the score is the dictionary's matching,
+ *  and this is a separate answer to a separate question. */
+function findTerm(lines: string[], term: string): { line: string; lineIndex: number } | null {
+  const pattern = new RegExp(`(?<![\\w+#])${escapeRegExp(term)}(?![\\w+#])`, "i");
+  for (let index = 0; index < lines.length; index += 1) {
+    if (pattern.test(lines[index])) return { line: lines[index], lineIndex: index };
+  }
+  return null;
+}
+
+export function TaxonomyPanel({ resumeText }: { resumeText: string }) {
   const [lexicon, setLexicon] = useState<Lexicon | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("");
+  const [terms, setTerms] = useState("");
+
+  const resumeLines = useMemo(() => resumeText.split("\n"), [resumeText]);
+  const termResults = useMemo(
+    () =>
+      terms
+        .split(",")
+        .map((term) => term.trim())
+        .filter(Boolean)
+        .slice(0, 12)
+        .map((term) => ({ term, found: findTerm(resumeLines, term) })),
+    [terms, resumeLines],
+  );
 
   async function load() {
     setBusy(true);
@@ -83,7 +111,46 @@ export function TaxonomyPanel() {
             </div>
           </div>
 
-          <p className="method">{lexicon.note}</p>
+          <div className="taxonomy-extra">
+            <p className="card__title">A skill the dictionary may not list</p>
+            <p className="card__meta">
+              Anything already in the dictionary above is already counted. Use this for the terms it does not know, to
+              see whether the resume names them. This search is not part of the score: the score is the dictionary's
+              matching, and this is a separate answer shown beside it, never folded into it.
+            </p>
+            <label className="sr-only" htmlFor="taxonomy-terms">
+              Skills to look for in the resume, comma separated
+            </label>
+            <input
+              id="taxonomy-terms"
+              className="input"
+              type="text"
+              placeholder="Comma separated, e.g. Salesforce, dbt Cloud, Looker"
+              value={terms}
+              onChange={(event) => setTerms(event.target.value)}
+            />
+            {!resumeText.trim() ? (
+              <p className="method">Paste or load a resume above, then the terms are searched in it.</p>
+            ) : termResults.length === 0 ? (
+              <p className="method">No terms yet. Nothing is searched until you name one.</p>
+            ) : (
+              <ul className="taxonomy-extra__list">
+                {termResults.map(({ term, found }) => (
+                  <li key={term} className="taxonomy-extra__row">
+                    <span className="taxonomy-extra__term">{term}</span>
+                    {found ? (
+                      <span className="quote">
+                        line {found.lineIndex + 1}: {found.line}
+                      </span>
+                    ) : (
+                      <span className="method">The resume never names it. That is outside the score either way.</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="method">Not part of the score. Nothing here is sent anywhere: the search runs in this page.</p>
+          </div>
           <label className="sr-only" htmlFor="taxonomy-filter">
             Filter the dictionary
           </label>

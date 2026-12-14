@@ -264,7 +264,7 @@ export default function App() {
             </p>
           </div>
           <EvaluationPanel evaluation={evaluation} error={evalError} onRetry={() => void loadEvaluation()} />
-          <TaxonomyPanel />
+          <TaxonomyPanel resumeText={resumeText} />
         </section>
 
         <Footer />

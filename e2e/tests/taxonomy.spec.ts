@@ -48,3 +48,28 @@ test("the score states its bands, so the number is readable without the docs", a
   await expect(bands).toContainText("below that reads weak");
   await expect(bands).toContainText("nothing else");
 });
+
+test("a skill the dictionary does not list can still be checked against the resume, outside the score", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#text-Resume").fill(resumeText);
+
+  // The card opens with one click, and the free-term box lives inside it.
+  await page.getByRole("button", { name: /show the dictionary/i }).click();
+  const extra = page.locator(".taxonomy-extra");
+  await expect(extra).toBeVisible();
+
+  // A term the resume names is quoted with its line number. "GitHub Actions" is
+  // not a dictionary entry, which is exactly the case this box exists for.
+  await extra.getByLabel(/skills to look for/i).fill("GitHub Actions");
+  await expect(extra.locator(".quote")).toContainText(/line \d+/);
+  await expect(extra.locator(".quote")).toContainText(/GitHub Actions/i);
+
+  // A term it does not name says so.
+  await extra.getByLabel(/skills to look for/i).fill("Salesforce");
+  await expect(extra.locator(".quote")).toHaveCount(0);
+  await expect(extra).toContainText("The resume never names it");
+
+  // It never claims to be part of the score.
+  await expect(extra).toContainText("Not part of the score");
+  await expect(extra).toContainText("not part of the score");
+});
