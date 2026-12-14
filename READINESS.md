@@ -65,14 +65,21 @@ status explicit, so reading the list first turns a stated reason into a mystery.
 
 ## The three deferrals, as decisions
 
-1. **Multiple resume versions, job description management, comparison history.**
-   All three need stored documents. Not storing resumes is the one thing this
-   product deliberately does: it is why there is no account to breach and no
-   retention policy to write. Storing them is a product decision before it is
-   code, and it should be taken with the retention policy in the same breath.
-2. **A larger skill dictionary.** It changes what is recognised, and therefore
-   the published evaluation numbers. It needs its own evaluation run reported as
-   a change, not a quiet edit to a dictionary that the accuracy figure rests on.
+1. **Multiple resume versions, job description management, comparison history.
+   Decided: out of scope.** All three need stored documents, and PART 4 of the
+   brief says to minimise collected information and to choose the simplest secure
+   design that meets the requirement. A product that scores a resume and never
+   stores it has no retention problem, no deletion workflow to get wrong and no
+   breach surface for the most personal document a job seeker owns. That property
+   is now stated on the page, in one sentence, next to the inputs. If these
+   features are ever wanted, that is a new decision with a storage design behind
+   it, not an increment.
+2. **A larger skill dictionary. Decided: leave it.** The published 94.9% is a
+   measurement tied to this specific dictionary; changing the dictionary
+   invalidates it. Growing it needs its own evaluation run before anything is
+   published, and that is not the highest-value work available. The dictionary is
+   now visible in the product, and a user can check their own terms beside the
+   score without the score moving.
 3. **Semantic or model-based matching.** The brief requires it to be a separate,
    independently evaluated result and the deterministic score to remain the
    baseline. That means a second labelled evaluation set first. It is P2 for that

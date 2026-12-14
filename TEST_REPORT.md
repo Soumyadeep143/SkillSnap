@@ -26,12 +26,12 @@ new tests cover:
 
 ```
 $ cd e2e && SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
-35 passed (49.4s)
+36 passed (52.1s)
 ```
 
 | File | Tests | Covers |
 | :-- | --: | :-- |
-| `smoke.spec.ts` | 2 | Page loads; the measured chip and the evaluation panel come from `/api/evaluation`; the failed pair is visible; the footer states the limits; no console errors |
+| `smoke.spec.ts` | 3 | Page loads; the measured chip and the evaluation panel come from `/api/evaluation`; the failed pair is visible; the footer states the limits; no console errors; the no-storage sentence is on the page next to the inputs |
 | `analyze.spec.ts` | 3 | Sample pair: score equals the arithmetic shown, every proven skill quotes a line with a number, buckets disjoint and complete, counts match, the ledger matches, the "no known skill" refusal shows a reason and no score, Clear resets |
 | `upload.spec.ts` | 3 | A real PDF produces the same score and buckets as the same text, the parser summary appears, a `.png` is not attached, file and text replace each other |
 | `states.spec.ts` | 5 | Empty, too-short, error, scanned-PDF and loading states |
@@ -44,7 +44,7 @@ URL once the deployment landed.
 
 ```
 $ SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
-35 passed (49.4s)
+36 passed (52.1s)
 
 $ SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app npx playwright test
 13 passed (22.7s)     # smoke, analyze, upload, states

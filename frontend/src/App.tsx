@@ -128,6 +128,11 @@ export default function App() {
           />
         </div>
 
+        <p className="privacy-note">
+          Neither document is stored. Both are read in memory for this analysis and discarded when it ends, so there is
+          no copy to delete and none to leak. That is why SkillSnap has no account.
+        </p>
+
         <div className="actions">
           <button type="button" className="button button--primary" onClick={() => void runAnalysis()} disabled={!resumeReady || !jdReady || status === "loading"}>
             {status === "loading" ? "Reading both documents…" : "Analyse match"}

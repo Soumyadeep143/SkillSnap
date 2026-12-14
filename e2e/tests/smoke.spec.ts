@@ -28,6 +28,14 @@ test.describe("the page itself", () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test("states that nothing is stored, next to the inputs", async ({ page }) => {
+    await page.goto("/");
+    const note = page.locator(".privacy-note");
+    await expect(note).toBeVisible();
+    await expect(note).toContainText("Neither document is stored");
+    await expect(note).toContainText("no copy to delete and none to leak");
+  });
+
   test("states its limits in the footer and links the repository", async ({ page }) => {
     await page.goto("/");
     const footer = page.locator("footer");
