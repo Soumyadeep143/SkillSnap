@@ -195,3 +195,14 @@ curl -s https://skillsnap-api-wgei.onrender.com/api/analyze \
   -H 'Content-Type: application/json' \
   -d '{"resume_text": "...", "jd_text": "..."}'
 ```
+
+## Building
+
+```bash
+npm run build        # production: requires a public https VITE_API_BASE_URL, or it fails
+npm run build:local  # same-origin build against a local API, for the Playwright suite
+```
+
+The production build fails on an empty or loopback API base on purpose: the
+documented `curl` example on the page would otherwise ship an address only the
+build machine can reach.

@@ -112,3 +112,26 @@ misreading, and it belongs in every project's deployment report.
   request is handled in the interface, which names the free instance and the wait.
 - Rollback: `git revert <sha>` and push, or promote the previous deployment in
   Vercel. Nothing is stateful, so a rollback loses no data.
+
+## The documented API host cannot be a localhost address
+
+The developer section on the page shows a runnable `curl` example, so the address
+in it is part of the product. A production build now refuses to compile when the
+resolved `VITE_API_BASE_URL` is empty, is not https, or is a loopback host
+(`vite.config.ts`, checked in the `defineConfig` callback). The failure names the
+value it got, so the fix is obvious from the log.
+
+Verified by running each case:
+
+| Build | Result |
+| :-- | :-- |
+| `npm run build` with no base | exits 1, "got: (empty)" |
+| `VITE_API_BASE_URL=http://127.0.0.1:5000 npm run build` | exits 1, "got: http://127.0.0.1:5000" |
+| `VITE_API_BASE_URL=https://skillsnap-api-wgei.onrender.com npm run build` | builds |
+| `npm run build:local` (mode `sameorigin`, for the local suite) | builds, bundle carries the placeholder `https://your-api-host` |
+
+At runtime the page never prints a loopback address either: `publicApiBase()` in
+`src/apiBase.ts` returns the configured base when it is public, the page origin
+when that is public, and a clearly-marked placeholder otherwise. The two together
+are the belt and braces the mistake needs, because the failure mode is a section
+addressed to outside developers pointing at one machine.

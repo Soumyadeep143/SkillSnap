@@ -1,4 +1,4 @@
-import { API_BASE } from "../api";
+import { publicApiBase } from "../apiBase";
 
 /**
  * The developer contract, in the product. Recruitment workflows are usually
@@ -16,13 +16,8 @@ const ENDPOINTS: { method: string; path: string; purpose: string }[] = [
   { method: "GET", path: "/api/sample", purpose: "One bundled resume and posting to try it with" },
 ];
 
-function baseUrl(): string {
-  if (API_BASE) return API_BASE;
-  return typeof window === "undefined" ? "" : window.location.origin;
-}
-
 export function DeveloperApi() {
-  const base = baseUrl();
+  const base = publicApiBase();
   const specUrl = `${base}/api/openapi.json`;
   const example = [
     `curl -s ${base}/api/analyze \\`,
