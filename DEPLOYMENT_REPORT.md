@@ -224,3 +224,23 @@ and `backend/.env.example` (`ALLOWED_ORIGINS=` empty). Neither is in the artifac
 `vercel link` wrote a root `.env.local` containing a `VERCEL_OIDC_TOKEN`; it was
 deleted before the final build, and the check above confirms no env-shaped file
 reached the output.
+
+## Which code the live API is actually serving
+
+A Render deploy object reporting `live` is not proof that the new code serves, so
+the live API is identified by probes that are true only of the commit in question.
+Run against `https://skillsnap-api-wgei.onrender.com` at 2026-12-14 08:30 IST:
+
+| Probe | Response | Why it identifies the commit |
+| :-- | :-- | :-- |
+| `GET /api/openapi.json` | 200, openapi 3.1.0, 6 paths, description contains "not a hiring decision", `resume_file` description names `.docx` | the endpoint and the sentence exist in no earlier commit |
+| `POST /api/analyze` with `resume.doc` | 422, "The resume file has the extension '.doc'. Upload a PDF, a DOCX or a .txt file, or paste the text." | the words "or a DOCX" were added in that commit |
+| `POST /api/analyze` with a real `.docx` | 200, score 61.5, parse quality 100, sections summary/experience/skills/education, `X-Request-Id eea3c234a17b4747` | DOCX ingestion did not exist before it |
+
+Conclusion: the live API serves the DOCX and contract commit, not stale code.
+
+The frontend is the opposite case and is stated plainly: nothing built. The
+project's deployment list holds two records, `388b9ec` and `b6a9da7`, both READY
+and both older than this work. Every push since carries a Vercel commit status of
+`failure` with "Deployment rate limited - retry in 24 hours."
+
