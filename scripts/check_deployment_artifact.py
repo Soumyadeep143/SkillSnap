@@ -52,6 +52,11 @@ CREDENTIAL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("anthropic-key", re.compile(rb"sk-ant-[A-Za-z0-9_-]{20,}")),
     ("github-token", re.compile(rb"gh[pousr]_[A-Za-z0-9]{36,}")),
     ("github-fine-grained", re.compile(rb"github_pat_[A-Za-z0-9_]{22,}")),
+    # The ASIA branch still matches a string that genuinely begins with ASIA
+    # followed by sixteen capitals. That is deliberate: it is exactly the shape
+    # of a temporary AWS key, and telling it apart from a word would take a
+    # dictionary. A rare false positive on a fixed-length pattern is the cheaper
+    # error than a missed temporary key, so do not "fix" this by narrowing it.
     ("aws-access-key", re.compile(rb"(?<![A-Za-z0-9])(?:AKIA|ASIA)[0-9A-Z]{16}")),
     ("slack-token", re.compile(rb"xox[baprs]-[0-9A-Za-z-]{10,}")),
     ("jwt", re.compile(rb"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
