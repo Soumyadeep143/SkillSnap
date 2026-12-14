@@ -246,22 +246,27 @@ and both older than this work. Every push since carries a Vercel commit status o
 
 ## How a deployed frontend will be identified when it finally builds
 
-Bundle hashes are only comparable when the build environment matches. The API base
-URL is inlined into the JavaScript at build time, so a plain `npm run build` and
-Vercel's build of the same commit produce different JS hashes for identical
-source. Two methods are valid here, and the first is the primary one:
+A local build compared to a served file is not evidence, whatever command
+produced it. Two independent rebuilds of the same commit have produced different
+filenames and different chunks, from dependency-resolution drift rather than
+anything in the source, so a hash match is not reproducible by a second person.
+A match is worth noting as corroboration. A mismatch proves nothing either: it is
+usually just a different build.
 
-1. **Content markers.** Strings that exist only in this batch, fetched from the
-   live bundle: `Use it from a script`, `05 — For developers`, `OpenAPI contract`,
-   and the class name `api-example`. A hit is proof the new code is served, and it
-   does not depend on the environment at all.
-2. **Exact bytes.** `vercel pull --yes --environment=production` then
-   `vercel build --prod`, and compare those bytes to the live file. That build
-   pulls the same production environment the deployment used, so the comparison
-   is meaningful. `index-1qh44Wxp.js` is the hash that build produced.
+What counts, in order:
 
-What is *not* evidence: comparing a hash from a plain `npm run build` to the live
-hash and reading a mismatch as a failed deploy. The CSS hash is stable across
-environments because nothing is inlined into it, so that comparison would be
-sound, but it is not needed when a content marker exists.
+1. **Content markers.** A string that exists only in the commit believed to be
+   deployed, fetched out of the served bundle. For this batch: `Use it from a
+   script`, `05 — For developers`, `OpenAPI contract`, `api-example`. Limit worth
+   knowing: a marker cannot see a string the code assembles at run time, so a
+   bundle grep would miss anything built as `"story" + "s"`.
+2. **Served against served.** Fetch the bytes the production alias serves and the
+   bytes the immutable deployment URL serves and compare them. No build is
+   involved, so this is reproducible: it establishes that the alias points at that
+   deployment, which with the commit status on that deployment gives commit to
+   deployment to alias.
+3. **The commit status**, as the record that the deployment belongs to that SHA.
 
+Local build hashes, including `index-1qh44Wxp.js` from `vercel pull` plus
+`vercel build --prod`, are corroboration only. They are recorded here because they
+describe the artifact, not because they identify what is served.
