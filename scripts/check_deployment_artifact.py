@@ -29,6 +29,12 @@ from pathlib import Path
 
 # Value shapes only. Each entry is (name, pattern).
 #
+# Every pattern that could match inside a longer word carries a left boundary.
+# Without it, "risk-management-platform-engineering" matches the OpenAI pattern
+# ("sk-" inside "risk-") and a vendored font table matches the AWS one, which is
+# how a scanner earns the right to be ignored. Found by scanning the .venv
+# bytecode, where two vendored packages tripped both patterns.
+#
 # There is deliberately NO placeholder filter here, no "skip a match near the
 # word example/fake/test" rule. That filter is how a scanner reports PASS on a
 # real key: another project planted keys next to the word "fake" and its
@@ -42,11 +48,11 @@ CREDENTIAL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     # Real keys carry a family prefix with hyphens: sk-proj-, sk-svcacct-,
     # sk-admin-. A pattern that allowed only alphanumerics after "sk-" would
     # silently miss every one of them.
-    ("openai-key", re.compile(rb"sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{24,}")),
+    ("openai-key", re.compile(rb"(?<![A-Za-z0-9])sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{24,}")),
     ("anthropic-key", re.compile(rb"sk-ant-[A-Za-z0-9_-]{20,}")),
     ("github-token", re.compile(rb"gh[pousr]_[A-Za-z0-9]{36,}")),
     ("github-fine-grained", re.compile(rb"github_pat_[A-Za-z0-9_]{22,}")),
-    ("aws-access-key", re.compile(rb"(?:AKIA|ASIA)[0-9A-Z]{16}")),
+    ("aws-access-key", re.compile(rb"(?<![A-Za-z0-9])(?:AKIA|ASIA)[0-9A-Z]{16}")),
     ("slack-token", re.compile(rb"xox[baprs]-[0-9A-Za-z-]{10,}")),
     ("jwt", re.compile(rb"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
     ("private-key", re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----")),

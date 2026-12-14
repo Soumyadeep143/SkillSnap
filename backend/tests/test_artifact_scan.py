@@ -147,3 +147,38 @@ def test_an_env_file_inside_the_artifact_fails(tmp_path):
     )
     assert result.returncode == 1, result.stdout
     assert "env-shaped files:    1" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "probe",
+    [
+        # "sk-" inside an ordinary word, followed by enough word characters to
+        # satisfy the length: the false positive that made a vendored SPDX table
+        # and a font module look like leaked keys.
+        "risk-management-platform-engineering-services",
+        "task-orchestration-framework-for-distributed-systems",
+        "desk-assignment-scheduling-infrastructure-team",
+    ],
+)
+def test_ordinary_words_do_not_match_any_pattern(probe):
+    """A scanner that cries wolf on vendored code earns the right to be ignored.
+
+    Found by scanning the .venv bytecode: two vendored packages tripped the
+    OpenAI and AWS patterns. Both patterns now carry a left word boundary, and
+    this test is what keeps one from being dropped.
+    """
+    module = load_module()
+    hits = [label for label, pattern in module.CREDENTIAL_PATTERNS if pattern.search(probe.encode())]
+    assert hits == [], f"{probe!r} matched {hits}"
+
+
+def test_fixture_keys_are_assembled_with_a_join():
+    """CPython folds adjacent literals at compile time, so "AI" + "za" lands in
+    the .pyc as the literal "AIza" even though the source never contains it. A
+    join is not folded, and the whole point of the assembly is that the shape
+    exists nowhere on disk, bytecode included."""
+    test_source = Path(__file__).read_text(encoding="utf-8")
+    assert 'return "".join(parts)' in test_source, "fixtures must be joined, not concatenated"
+    for prefix in ('"AIza"', '"sk-"', '"ghp"', '"xoxb"', '"AKIA"'):
+        assert f"{prefix} +" not in test_source, f"{prefix} is concatenated, which CPython folds"
+        assert f"+ {prefix}" not in test_source, f"{prefix} is concatenated, which CPython folds"
