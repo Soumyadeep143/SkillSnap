@@ -135,3 +135,42 @@ At runtime the page never prints a loopback address either: `publicApiBase()` in
 when that is public, and a clearly-marked placeholder otherwise. The two together
 are the belt and braces the mistake needs, because the failure mode is a section
 addressed to outside developers pointing at one machine.
+
+## The exact artifact, built locally (`vercel build --prod`)
+
+Vercel build minutes are account-limited, so the production artifact is now built
+locally against the pulled production environment and inspected before any push:
+
+```bash
+vercel link --yes --project skillsnap
+vercel pull --yes --environment=production
+vercel build --prod          # from the repository root; the project's root directory is frontend
+```
+
+Output: `.vercel/output/static` with 8 files, `index-1qh44Wxp.js` at 56.37 kB
+gzip, and `config.json` carrying the security headers and the immutable asset
+caching. `VITE_API_BASE_URL` resolves to `https://skillsnap-api-wgei.onrender.com`
+from the pulled production environment, so the build guard passes and the
+documented example in the page carries the real host.
+
+Served locally with `/api` forwarded to the deployed API (what production does),
+the developer and upload specs pass against that artifact: `7 passed (12.8s)`.
+
+### No functions, so no filePathMap
+
+Checked, because a static project and a serverless one are packaged differently:
+
+| Check | Result |
+| :-- | :-- |
+| `.vercel/output/functions/` | does not exist |
+| `filePathMap` in `.vercel/output` | 0 occurrences, in `config.json` or anywhere else |
+| Files in the deployed output | 8, all build output: `index.html`, one JS, one CSS, four fonts, `favicon.svg` |
+| Env files anywhere in the output | none |
+
+This project is a pure static build. There is no function for Vercel to package,
+so there is no file list to shrink and a `.vercelignore` would change nothing
+about what deploys. It was not added, deliberately: the protection it provides on
+a function-based project does not apply here, and a file that looks like a
+safeguard without being one is worse than no file. The equivalent protection for
+this repository is that the build output contains only what Vite emitted, which
+the table above checks directly.
