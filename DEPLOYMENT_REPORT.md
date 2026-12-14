@@ -156,21 +156,52 @@ documented example in the page carries the real host.
 Served locally with `/api` forwarded to the deployed API (what production does),
 the developer and upload specs pass against that artifact: `7 passed (12.8s)`.
 
-### No functions, so no filePathMap
+### No functions, so no filePathMap, and no `.vercelignore`
 
-Checked, because a static project and a serverless one are packaged differently:
+Two corrections to how this is evidenced, both learned from another project:
+
+`vercel build --prod` does **not** apply `.vercelignore`. The CLI applies it at
+upload time, so "I added an ignore file and the mapped count shrank" measures
+something that did not happen. Nothing in this document rests on such a count.
+
+A filename convention is a hope; a pattern match on the value is a control. So the
+evidence here is `scripts/check_deployment_artifact.py`, which reads
+`.vercel/output` after a real build, prints what is in it, and fails if it finds
+an env-shaped filename or a credential-shaped value.
+
+Measured on the current artifact:
 
 | Check | Result |
 | :-- | :-- |
+| Files in `.vercel/output` | 13: 8 static output plus 5 Vercel build-metadata files (`config.json`, `builds.json`, `diagnostics/`) |
 | `.vercel/output/functions/` | does not exist |
-| `filePathMap` in `.vercel/output` | 0 occurrences, in `config.json` or anywhere else |
-| Files in the deployed output | 8, all build output: `index.html`, one JS, one CSS, four fonts, `favicon.svg` |
-| Env files anywhere in the output | none |
+| `filePathMap` entries | 0, in `config.json` and everywhere else |
+| Env-shaped files | 0 |
+| Cache-shaped files | 0 |
+| Credential-shaped values | 0 (scanned for Google, OpenAI, Anthropic, GitHub, AWS, Slack, JWT, private-key and Vercel-OIDC shapes) |
+| Verdict | PASS |
 
-This project is a pure static build. There is no function for Vercel to package,
-so there is no file list to shrink and a `.vercelignore` would change nothing
-about what deploys. It was not added, deliberately: the protection it provides on
-a function-based project does not apply here, and a file that looks like a
-safeguard without being one is worse than no file. The equivalent protection for
-this repository is that the build output contains only what Vite emitted, which
-the table above checks directly.
+The check was also proved to fail: on a copy of the artifact with a planted
+`sk-` key in the bundle and a `static/.env.production` file added, it reported
+1 env-shaped file and 1 credential-shaped match, named the file and the pattern
+without printing the value, and exited 1.
+
+This matters more here than on a function-based project. There is no filePathMap
+to inspect, but every `VITE_`-prefixed variable is inlined into the bundle at
+build time, so a key in a `VITE_` variable would not leak through packaging: it
+would be compiled into a file the browser downloads. That is what the scan
+covers.
+
+**Why there is no `.vercelignore`.** This project is a pure static build with no
+function, so there is nothing whose file list an ignore file could narrow, and
+the artifact check above proves the output carries no env file and no credential.
+Adding one would look like a safeguard without being one. If a serverless route
+is ever added, that changes: the ignore file then applies at upload, and the
+check script should be extended to read the `filePathMap` it will produce.
+
+**Tracked env files in the repository:** two, both examples with placeholders and
+no values, `frontend/.env.example` (`VITE_API_BASE_URL=https://your-service.onrender.com`)
+and `backend/.env.example` (`ALLOWED_ORIGINS=` empty). Neither is in the artifact.
+`vercel link` wrote a root `.env.local` containing a `VERCEL_OIDC_TOKEN`; it was
+deleted before the final build, and the check above confirms no env-shaped file
+reached the output.
