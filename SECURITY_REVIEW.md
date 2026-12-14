@@ -94,3 +94,25 @@ Neither document is stored: the text is held in memory for the length of the
 request and discarded when it ends. The API says this in every analysis response
 (`meta.retention`), and a test asserts that an analysis leaves the file tree
 unchanged.
+
+## Known tooling advisory, deliberately not fixed yet
+
+`npm audit` on the frontend reports two advisories, both real, both in the
+development toolchain rather than in what ships:
+
+| Package | Severity | Advisory | Where it lives |
+| :-- | :-- | :-- | :-- |
+| vite <= 6.4.3 | high | Path traversal in optimized-deps `.map` handling | the Vite dev server |
+| esbuild <= 0.24.2 | moderate | Dev server accepts cross-site requests and returns the response | the Vite dev server |
+
+Neither is in the deployed artifact. The production build is eight static files
+(`index.html`, one JS, one CSS, four fonts, `favicon.svg`) served by Vercel; there
+is no dev server in production and no code from either advisory in the bundle.
+The only fix is vite 8, a major upgrade that changes the plugin API and could
+break the build.
+
+Revisit the next time the frontend is touched for a real feature. Making a major
+upgrade during a deployment freeze, to close a vulnerability that does not exist
+in the deployed artifact, trades a real risk (a broken build nobody can deploy a
+fix for) for an imaginary one.
+
