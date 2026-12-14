@@ -244,3 +244,24 @@ project's deployment list holds two records, `388b9ec` and `b6a9da7`, both READY
 and both older than this work. Every push since carries a Vercel commit status of
 `failure` with "Deployment rate limited - retry in 24 hours."
 
+## How a deployed frontend will be identified when it finally builds
+
+Bundle hashes are only comparable when the build environment matches. The API base
+URL is inlined into the JavaScript at build time, so a plain `npm run build` and
+Vercel's build of the same commit produce different JS hashes for identical
+source. Two methods are valid here, and the first is the primary one:
+
+1. **Content markers.** Strings that exist only in this batch, fetched from the
+   live bundle: `Use it from a script`, `05 — For developers`, `OpenAPI contract`,
+   and the class name `api-example`. A hit is proof the new code is served, and it
+   does not depend on the environment at all.
+2. **Exact bytes.** `vercel pull --yes --environment=production` then
+   `vercel build --prod`, and compare those bytes to the live file. That build
+   pulls the same production environment the deployment used, so the comparison
+   is meaningful. `index-1qh44Wxp.js` is the hash that build produced.
+
+What is *not* evidence: comparing a hash from a plain `npm run build` to the live
+hash and reading a mismatch as a failed deploy. The CSS hash is stable across
+environments because nothing is inlined into it, so that comparison would be
+sound, but it is not needed when a content marker exists.
+
