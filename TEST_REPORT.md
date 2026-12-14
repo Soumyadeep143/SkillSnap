@@ -11,7 +11,7 @@ $ cd backend && python -m pytest tests -q
 39 passed in 1.00s
 ```
 
-43 tests, up from 21 at the baseline. Nothing was removed or skipped. What the
+60 tests, up from 21 at the baseline. Nothing was removed or skipped. What the
 new tests cover:
 
 | File | Tests | What they assert |
@@ -26,7 +26,7 @@ new tests cover:
 
 ```
 $ cd e2e && SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
-36 passed (52.1s)
+40 passed (57.2s)
 ```
 
 | File | Tests | Covers |
@@ -44,7 +44,7 @@ URL once the deployment landed.
 
 ```
 $ SKILLSNAP_BASE_URL=http://127.0.0.1:5000 npx playwright test
-36 passed (52.1s)
+40 passed (57.2s)
 
 $ SKILLSNAP_BASE_URL=https://skillsnap-soumyadeep.vercel.app npx playwright test
 13 passed (22.7s)     # smoke, analyze, upload, states

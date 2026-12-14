@@ -11,6 +11,7 @@ with extra keys where noted.
 | POST | `/api/analyze` | The product: two documents in, score and evidence out |
 | GET | `/api/evaluation` | The measured metrics file, served as written by the generator |
 | GET | `/api/sample` | A bundled resume/JD pair for the demo button |
+| GET | `/api/openapi.json` | The OpenAPI 3.1 contract for every route above, served by the deployment itself |
 
 ## GET /api/health
 
@@ -123,3 +124,19 @@ says it is a bundled test pair whose expected outcome is part of the measurement
 | Vercel | `VITE_API_BASE_URL` | — | API origin, baked at build time |
 
 No secret is required by either service.
+
+## GET /api/openapi.json
+
+The contract for every route in this file, as OpenAPI 3.1. `tests/test_openapi.py`
+compares its paths against the Flask URL map in both directions, so a route
+cannot ship undocumented and the document cannot describe a route that does not
+exist. The description carries the two limits a caller must not assume away:
+nothing is stored, and the score is not an assessment of a person or a hiring
+decision.
+
+Accepted upload types on `POST /api/analyze` are `.pdf`, `.docx`, `.txt` and
+`.md`, up to `max_upload_bytes`. A `.docx` is read with the standard library
+(`word/document.xml` out of the zip, list paragraphs kept as bullets), so no new
+dependency sits in the request path. A password-protected `.docx`, an old binary
+`.doc`, and a damaged file each get their own refusal message rather than a
+score.

@@ -52,3 +52,14 @@ step, not implementation.
 P0 is verified first. P1 items are independent of each other and can land in any
 order. No P2 item starts while a P0 item is open, and P2-1 in particular does not
 touch the existing score: a second number is added, the first one does not move.
+
+## Shipped since the P1 close
+
+| Item | State | Evidence |
+| :-- | :-- | :-- |
+| DOCX ingestion, storage-free | VERIFIED locally | `skillsnap/extract.py` (`_docx_text`, stdlib zipfile + ElementTree), 9 tests in `tests/test_docx.py`, one Playwright test proving a real .docx reaches the same buckets and parse quality as the same resume pasted as text |
+| OpenAPI 3.1 developer contract | VERIFIED locally | `skillsnap/openapi.py`, served at `/api/openapi.json`, 8 tests in `tests/test_openapi.py` comparing it to the Flask URL map in both directions |
+| Developer section on the page | VERIFIED locally | `frontend/src/components/DeveloperApi.tsx`; the table's paths are asserted equal to the served contract in `e2e/tests/developers.spec.ts` |
+
+Both are unblocked by storage: neither writes anything, so the no-storage
+property that ruled out P1 accounts and history does not apply to them.

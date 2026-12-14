@@ -9,7 +9,7 @@ from typing import Any
 from flask import Blueprint, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from . import config, lexicon, match
+from . import config, lexicon, match, openapi
 from .extract import EmptyDocument, UnsupportedFormat, extract_text
 from .ratelimit import SlidingWindowLimiter, Window
 
@@ -67,7 +67,7 @@ def _document(file_key: str, text_key: str, label: str) -> tuple[str, str]:
         # Reject the wrong kind of file before reading it, not after parsing it.
         if suffix not in config.ALLOWED_UPLOAD_SUFFIXES:
             raise UnsupportedFormat(
-                f"The {label} file has the extension '{suffix or 'none'}'. Upload a PDF or a .txt file, "
+                f"The {label} file has the extension '{suffix or 'none'}'. Upload a PDF, a DOCX or a .txt file, "
                 "or paste the text."
             )
         data = upload.stream.read(config.MAX_UPLOAD_BYTES + 1)
@@ -191,3 +191,9 @@ def sample():
             "note": "Bundled test pair. Its expected outcome is part of the measured evaluation.",
         }
     )
+
+
+@bp.get("/openapi.json")
+def openapi_document():
+    """The developer contract, as one JSON document."""
+    return jsonify(openapi.build_spec())

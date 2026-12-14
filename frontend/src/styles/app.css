@@ -457,3 +457,33 @@ a.chip--quiet:hover { border-color: var(--accent); color: var(--accent-ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* Developer API section: a table that becomes labelled cards on narrow screens,
+   like the evaluation table, so the page keeps its zero-overflow guarantee. */
+.api-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.api-table th {
+  text-align: left; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted-2); font-weight: 600; padding: 0 12px 8px 0; border-bottom: 1px solid var(--line);
+}
+.api-table td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+.api-table code { color: var(--ink); }
+.api-note { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.api-note--limit { border-left: 2px solid var(--line); padding-left: 12px; }
+.api-example {
+  /* Wraps instead of scrolling sideways: a long URL in a <pre> is the one thing
+     that reliably breaks the 320px zero-overflow guarantee. */
+  margin: 14px 0 0; padding: 14px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface-2); font-size: 12.5px; line-height: 1.7;
+  white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%;
+}
+.api-table { table-layout: fixed; }
+.api-table td, .api-table th { overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .api-table thead { display: none; }
+  .api-table tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .api-table td { display: block; padding: 2px 0; border: 0; }
+  .api-table td[data-label]::before {
+    content: attr(data-label) ": "; font-size: 10.5px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted-2);
+  }
+}

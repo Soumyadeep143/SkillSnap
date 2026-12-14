@@ -34,7 +34,7 @@ horizontal overflow against the live URL, with a real analysis rendered, 40px
 touch targets below 761px, and the evaluation table becoming labelled cards at
 390. `RESPONSIVE_TEST_REPORT.md`.
 
-**Tests VERIFIED.** 43 pytest and 32 Playwright, including an axe-core scan with
+**Tests VERIFIED.** 60 pytest and 40 Playwright, including an axe-core scan with
 zero WCAG 2.1 A/AA violations in three states. `TEST_REPORT.md`.
 
 **Deployment BLOCKED.** The API is current (`79e7a2d`). The frontend serves

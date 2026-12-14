@@ -174,3 +174,24 @@ repository, so a push to `main` deploys it.
 ## Licence
 
 MIT.
+
+## Documents in, evidence out
+
+Resumes can be uploaded as PDF, DOCX, plain text or Markdown, or pasted. DOCX is
+read by unzipping `word/document.xml` and keeping Word's own list paragraphs as
+bullets, with no extra dependency. Anything the parser cannot read, including a
+password-protected file or an old binary `.doc`, is refused with a message
+written to be shown to the person who uploaded it, and a low parse-quality score
+sits next to the result so a bad extraction is visible instead of silent.
+
+## For developers
+
+The API is documented by the deployment it runs on: `GET /api/openapi.json` is
+an OpenAPI 3.1 contract for every route, and a test keeps it in step with the
+code. A JSON call is the shortest path:
+
+```bash
+curl -s https://skillsnap-api-wgei.onrender.com/api/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"resume_text": "...", "jd_text": "..."}'
+```

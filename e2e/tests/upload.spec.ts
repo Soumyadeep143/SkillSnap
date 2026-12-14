@@ -36,6 +36,30 @@ test.describe("documents in", () => {
     await expect(parse.locator(".parse-doc__score").first()).toContainText("/100");
   });
 
+  test("a DOCX resume reaches the same buckets as the same resume pasted as text", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#text-Resume").fill(resumeText);
+    await page.locator("#text-Job-description").fill(jdText);
+    await page.getByRole("button", { name: /analyse match/i }).click();
+    await expect(page.locator(".score__value")).toBeVisible();
+    const textScore = await page.locator(".score__value").innerText();
+    const textSkills = await page.locator(".match__skill").allInnerTexts();
+    const textParse = await page.locator(".parse-doc__score").first().innerText();
+
+    await page.getByRole("button", { name: /^clear$/i }).click();
+
+    // A real .docx: headings and list paragraphs stored the way Word stores them.
+    await page.locator('input[type="file"]').first().setInputFiles(path.join(fixtures, "resume.docx"));
+    await expect(page.locator(".dropzone").first()).toContainText("resume.docx");
+    await page.locator("#text-Job-description").fill(jdText);
+    await page.getByRole("button", { name: /analyse match/i }).click();
+    await expect(page.locator(".score__value")).toBeVisible();
+
+    expect((await page.locator(".score__value").innerText()).trim()).toBe(textScore.trim());
+    expect((await page.locator(".match__skill").allInnerTexts()).sort()).toEqual([...textSkills].sort());
+    expect((await page.locator(".parse-doc__score").first().innerText()).trim()).toBe(textParse.trim());
+  });
+
   test("a file the picker does not accept is not attached", async ({ page }) => {
     await page.goto("/");
     await page.locator('input[type="file"]').first().setInputFiles({
@@ -43,7 +67,7 @@ test.describe("documents in", () => {
       mimeType: "image/png",
       buffer: Buffer.from("not really a png"),
     });
-    await expect(page.locator(".dropzone").first()).toContainText("Drop a PDF here");
+    await expect(page.locator(".dropzone").first()).toContainText("Drop a PDF or DOCX here");
     await expect(page.getByRole("button", { name: /analyse match/i })).toBeDisabled();
   });
 
@@ -55,6 +79,6 @@ test.describe("documents in", () => {
     await expect(page.locator(".dropzone").first()).toContainText("resume.pdf");
 
     await page.locator("#text-Resume").fill(resumeText);
-    await expect(page.locator(".dropzone").first()).toContainText("Drop a PDF here");
+    await expect(page.locator(".dropzone").first()).toContainText("Drop a PDF or DOCX here");
   });
 });

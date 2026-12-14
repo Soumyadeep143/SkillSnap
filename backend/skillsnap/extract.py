@@ -47,6 +47,12 @@ SECTION_ALIASES: dict[str, str] = {
 
 BULLET = re.compile(r"^\s*(?:[-–—•*·]|\d+[.)])\s+")
 
+# A .docx is a zip; an encrypted one, or an old binary .doc renamed, is an OLE
+# container. Distinguishing them lets the refusal say which it is.
+ZIP_MAGIC = b"PK\x03\x04"
+OLE_MAGIC = b"\xd0\xcf\x11\xe0"
+WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
 
 class UnsupportedFormat(ValueError):
     pass
@@ -81,6 +87,58 @@ def _clean(text: str) -> str:
     return text
 
 
+def _docx_text(data: bytes) -> str:
+    """Plain text from a .docx, by reading word/document.xml out of the zip.
+
+    Standard library only, on purpose: a resume parser should not pull a new
+    dependency, and therefore a new advisory surface, into the request path for
+    this. Bullets are reconstructed from the paragraph's list properties, so the
+    existing section and bullet detection works on the result unchanged.
+    """
+    import zipfile
+    from xml.etree import ElementTree
+
+    if data.startswith(OLE_MAGIC):
+        raise UnsupportedFormat(
+            "That .docx is password protected, or it is an old .doc renamed. Remove the password, or export "
+            "it as a PDF, or paste the text."
+        )
+    if not data.startswith(ZIP_MAGIC):
+        raise UnsupportedFormat("That file is named .docx but is not a Word document. Export it as a PDF, or paste the text.")
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            try:
+                xml = archive.read("word/document.xml")
+            except KeyError as exc:
+                raise UnsupportedFormat(
+                    "That .docx has no document body. It may be a template or a renamed file; export it again, "
+                    "or paste the text."
+                ) from exc
+    except zipfile.BadZipFile as exc:
+        raise UnsupportedFormat("That .docx could not be opened; it may be damaged. Export it again, or paste the text.") from exc
+
+    try:
+        root = ElementTree.fromstring(xml)
+    except ElementTree.ParseError as exc:
+        raise UnsupportedFormat("That .docx has an unreadable document body; export it again, or paste the text.") from exc
+
+    lines: list[str] = []
+    for paragraph in root.iter(f"{WORD_NS}p"):
+        text = "".join(node.text or "" for node in paragraph.iter(f"{WORD_NS}t")).strip()
+        properties = paragraph.find(f"{WORD_NS}pPr")
+        is_list = False
+        if properties is not None:
+            if properties.find(f"{WORD_NS}numPr") is not None:
+                is_list = True
+            style = properties.find(f"{WORD_NS}pStyle")
+            if style is not None and "List" in (style.get(f"{WORD_NS}val") or ""):
+                is_list = True
+        if text and is_list:
+            text = f"- {text}"
+        lines.append(text)
+    return "\n".join(lines)
+
+
 def extract_text(data: bytes, filename: str) -> str:
     """Plain text from a PDF, or a UTF-8 text file."""
     name = (filename or "").lower()
@@ -107,6 +165,15 @@ def extract_text(data: bytes, filename: str) -> str:
         if not text.strip():
             raise EmptyDocument(
                 "No text could be extracted from that PDF. It is probably a scan; paste the text instead."
+            )
+        return _clean(text)
+
+    if name.endswith(".docx"):
+        text = _docx_text(data)
+        if not text.strip():
+            raise EmptyDocument(
+                "No text could be extracted from that .docx. If the text is inside images, export it as a PDF "
+                "with text or paste the text instead."
             )
         return _clean(text)
 

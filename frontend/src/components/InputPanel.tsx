@@ -24,7 +24,7 @@ export function InputPanel({
 
   function takeFile(candidate: File | null) {
     if (!candidate) return;
-    const ok = /\.(pdf|txt|md|text)$/i.test(candidate.name);
+    const ok = /\.(pdf|docx|txt|md|text)$/i.test(candidate.name);
     if (!ok) {
       onFile(null);
       return;
@@ -62,7 +62,7 @@ export function InputPanel({
           takeFile(event.dataTransfer.files?.[0] ?? null);
         }}
       >
-        <span>{file ? "File attached" : "Drop a PDF here, or"}</span>
+        <span>{file ? "File attached" : "Drop a PDF or DOCX here, or"}</span>
         <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
           {file ? (
             <span className="dropzone__file">
@@ -80,7 +80,7 @@ export function InputPanel({
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,.txt,.md,application/pdf,text/plain"
+          accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
           className="sr-only"
           aria-label={`${title} file`}
           onChange={(event) => takeFile(event.target.files?.[0] ?? null)}

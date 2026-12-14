@@ -7,6 +7,7 @@ import { ScorePanel } from "./components/ScorePanel";
 import { ParseSummary } from "./components/ParseSummary";
 import { SectionCoverage } from "./components/SectionCoverage";
 import { TaxonomyPanel } from "./components/TaxonomyPanel";
+import { DeveloperApi } from "./components/DeveloperApi";
 import { downloadReport } from "./report";
 import { Buckets } from "./components/Buckets";
 import { EvaluationPanel } from "./components/EvaluationPanel";
@@ -271,6 +272,8 @@ export default function App() {
           <EvaluationPanel evaluation={evaluation} error={evalError} onRetry={() => void loadEvaluation()} />
           <TaxonomyPanel resumeText={resumeText} />
         </section>
+
+        <DeveloperApi />
 
         <Footer />
       </main>
