@@ -83,3 +83,17 @@ def test_sample_pair_is_served(client):
 
 def test_unknown_route(client):
     assert client.get("/api/nope").status_code == 404
+
+
+def test_the_host_health_path_answers_with_json_not_the_spa(client):
+    """Render probes /health. The single-page catch-all would answer that path
+    with index.html and a 200 whenever a local build exists, which reads as
+    healthy to a status-code probe and tells the host nothing. This route has to
+    exist independently of the frontend build."""
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.is_json
+    body = response.get_json()
+    assert body["status"] == "ok"
+    assert body["service"] == "skillsnap-api"
+    assert "version" in body

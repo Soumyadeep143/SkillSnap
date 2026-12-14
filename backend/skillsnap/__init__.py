@@ -64,6 +64,22 @@ def create_app() -> Flask:
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         return response
 
+    # The host's health probe path, which is not the same thing as the API's
+    # health endpoint. Render probes /health by default; without an explicit
+    # route that path is either a 404 or, worse, the single-page catch-all
+    # returning index.html with a 200, which looks healthy to a status-code
+    # probe and is not a health answer at all. Declared here, before the
+    # frontend routes, so it exists with or without a local build.
+    @app.get("/health")
+    def health_probe():
+        return jsonify(
+            {
+                "status": "ok",
+                "service": "skillsnap-api",
+                "version": config.APP_VERSION,
+            }
+        )
+
     return app
 
 
