@@ -270,3 +270,24 @@ What counts, in order:
 Local build hashes, including `index-1qh44Wxp.js` from `vercel pull` plus
 `vercel build --prod`, are corroboration only. They are recorded here because they
 describe the artifact, not because they identify what is served.
+
+## The build typechecks, so its install must include devDependencies
+
+`npm run build` is `tsc --noEmit && vite build`. The typecheck needs `typescript`,
+`vite` and the React type packages, all of which are devDependencies, and
+`tsconfig.json` asks for `"types": ["vite/client"]`, which only exists once vite is
+installed. If the platform installed production dependencies only, the build would
+fail there and pass here, with the failure being a missing type definition rather
+than anything about the code.
+
+It does not, on this project: `vercel build --prod` runs the project's
+`installCommand` (`npm install`, which includes devDependencies) and the typecheck
+passes inside that build, repeatedly. The check that this stays true is the build
+itself, which is why the artifact is built locally before any push.
+
+`packageManager` is now pinned in `frontend/package.json` to `npm@10.9.9`, the
+version that built and tested this batch. Without it, "it builds locally" is a
+true statement about a different build: another project's Vercel log showed pnpm
+10 against a lockfile written by pnpm 12, which is a failure nobody can reproduce
+on their own machine.
+
