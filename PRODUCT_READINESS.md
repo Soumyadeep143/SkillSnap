@@ -6,7 +6,9 @@ Measured on 15 December 2026 against PART 10 of the master engineering directive
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SkillSnap | TESTING | TESTING | AUDITING | TESTING | AUDITING | TESTING | TESTING | TESTING |
 
-**Largest gap at the time of measurement.** The deployed API served commit 79e7a2d while main was 1e73239, and the analyze response has no extracted-sections or parsing-confidence surface. The first half is a deployment, the second half is P0 work that has not been done.
+**Largest gap.** The analyze response has no extracted-sections or parsing-confidence surface, which is a P0 item and is not a deployment problem.
+
+**A correction to the first pass.** This record first said production served 79e7a2d while main was 1e73239. That was wrong. 79e7a2d is the commit stored inside `backend/metrics.json` when the evaluation was generated on 13 December, and `/api/evaluation` serves that file. Render's deploy record is the source of truth and shows `1e73239e` live since 14 December 03:25 UTC, which was main at the time. The frontend has since moved to `f3e8848` and then `804e874`, both live on Vercel; `f3e8848` is frontend only, so the API needed no rebuild.
 
 ## P0 walk
 
@@ -45,8 +47,8 @@ The core workflow was run, not inferred: `POST /api/analyze` with the bundled sa
 | Public URL | https://skillsnap-soumyadeep.vercel.app |
 | API | `https://skillsnap-api-wgei.onrender.com` |
 | Live frontend bundle at measurement | `index-1qh44Wxp.js` |
-| Deployed API commit at measurement | `79e7a2d`, reported by `/api/evaluation` as `git_commit` |
-| Repository main at measurement | `1e73239`, then `f3e8848` |
+| Deployed API commit | `1e73239e`, from the Render deploy record (14 December 03:25 UTC), not from `metrics.json` |
+| Repository main after this pass | `804e874d`, deployed on Vercel |
 
 ## What this file does not claim
 
