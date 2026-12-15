@@ -371,6 +371,16 @@ a.chip--quiet:hover { border-color: var(--accent); color: var(--accent-ink); }
 .footer__row { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 .footer a { text-decoration: underline; text-underline-offset: 2px; }
 
+/* WCAG 2.2 AA 2.5.8: the repository and API links are standalone targets, so
+   each keeps a 24px hit area instead of the 19px and 15px a bare line box gave
+   it. Inline links inside a sentence keep their line box and stay exempt. */
+.footer a,
+.api-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 /* ---------------------------------------------------------------- tablet */
 @media (max-width: 1100px) {
   .buckets { grid-template-columns: 1fr 1fr; }

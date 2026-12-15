@@ -106,6 +106,19 @@ for (const [width, height, name] of VIEWPORTS) {
           .map((element) => `${element.tagName.toLowerCase()}:${(element.textContent || "").trim().slice(0, 24)}`),
       );
       expect(tooSmall, `${width}x${height}: controls under 40px tall`).toEqual([]);
+
+      // Standalone links (the repository and the API contract) are not buttons:
+      // WCAG 2.2 AA 2.5.8 gives them a 24px floor, and the footer and API note
+      // are where a 19px and a 15px link used to sit.
+      const thinLinks = await page.evaluate(() =>
+        Array.from(document.querySelectorAll(".footer a, .api-note a"))
+          .filter((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 1 && rect.height > 1 && rect.height < 24;
+          })
+          .map((element) => `${element.tagName.toLowerCase()}:${(element.textContent || "").trim().slice(0, 24)}`),
+      );
+      expect(thinLinks, `${width}x${height}: links under 24px tall`).toEqual([]);
     }
   });
 }
